@@ -1,0 +1,17 @@
+{
+  "name": "maya-ultron-3",
+  "version": "3.0.0",
+  "description": "MAYA & ULTRON 3.0 Personal AI Assistant Android App",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:copy": "npx cap copy android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040814" />
+  <title>MAYA &amp; ULTRON 3.0 — Personal AI Command Center</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #030712;
+      --bg-navy: #070d1f;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --pink: #ec4899;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 38%),
+                  radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 38%),
+                  linear-gradient(180deg, #030712 0%, #070d1f 55%, #030712 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-hud { font-family: 'Orbitron', 'Inter', sans-serif; }
+    .glass {
+      background: rgba(11, 19, 43, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .glass-maya {
+      border-color: rgba(236, 72, 153, 0.35);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-ultron {
+      border-color: rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pulseCore { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.08); opacity: 1; } }
+    .ring-spin { animation: spinSlow 14s linear infinite; }
+    .ring-spin-rev { animation: spinRev 9s linear infinite; }
+    .core-pulse { animation: pulseCore 2.6s ease-in-out infinite; }
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 9999px; }
+    .nav-pill-active-maya {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(236, 72, 153, 0.28));
+      border-color: rgba(236, 72, 153, 0.65);
+      color: #fdf4ff;
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.3);
+    }
+    .nav-pill-active-ultron {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.32), rgba(59, 130, 246, 0.28));
+      border-color: rgba(34, 211, 238, 0.65);
+      color: #ecfeff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.3);
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-8">
+  <!-- TOP HUD HEADER -->
+  <header class="sticky top-0 z-40 glass border-b border-cyan-500/20 px-3 py-2.5 md:px-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div id="headerOrb" class="w-9 h-9 rounded-full flex items-center justify-center bg-gradient-to-br from-cyan-500/30 to-purple-600/30 border border-cyan-400/50">
+          <i data-lucide="cpu" class="w-5 h-5 text-cyan-300"></i>
+        </div>
+        <div>
+          <h1 class="font-hud text-sm md:text-base font-bold tracking-wider bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+            MAYA &amp; ULTRON 3.0
+          </h1>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400">
+            <span id="hdrAiStatusDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="hdrAiStatusText">AI: NOT CONNECTED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASSISTANT SWITCHER -->
+      <div class="flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-700/60">
+        <button id="switchMayaBtn" onclick="switchAssistant('maya')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-pink-400"></span> MAYA
+        </button>
+        <button id="switchUltronBtn" onclick="switchAssistant('ultron')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span> ULTRON
+        </button>
+      </div>
+
+      <button onclick="openSettingsModal()" class="p-2 rounded-xl glass hover:border-cyan-400/60 transition" title="Master Settings">
+        <i data-lucide="settings" class="w-4 h-4 text-slate-200"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-3 md:px-6 pt-4 space-y-4">
+    <!-- DASHBOARD COMMAND STRIP (Always Visible) -->
+    <section id="dashboardHero" class="glass rounded-2xl p-4 md:p-5 transition-all duration-300">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Holographic AI Core + Waveform -->
+        <div class="lg:col-span-4 flex items-center gap-4">
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <canvas id="waveformCanvas" width="120" height="120" class="absolute inset-0 w-full h-full"></canvas>
+            <div id="coreOuterRing" class="absolute inset-1 rounded-full border-2 border-dashed border-cyan-400/50 ring-spin"></div>
+            <div id="coreInnerRing" class="absolute inset-3 rounded-full border border-purple-400/60 ring-spin-rev"></div>
+            <button onclick="toggleVoiceListening()" id="coreButton" class="relative z-10 w-12 h-12 rounded-full bg-gradient-to-br from-cyan-500/40 to-blue-600/40 border border-cyan-300/70 flex items-center justify-center core-pulse shadow-lg" title="Tap to Speak">
+              <i data-lucide="mic" class="w-5 h-5 text-white"></i>
+            </button>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-widest text-slate-400">Active Core</div>
+            <div id="activeCoreTitle" class="font-hud text-lg font-bold text-pink-300 truncate">MAYA AI</div>
+            <p id="activeCoreSubtitle" class="text-xs text-slate-300 line-clamp-2">Caring, friendly &amp; playful • Hindi / English / Hinglish</p>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button onclick="toggleVoiceListening()" id="dashMicBtn" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/30 flex items-center gap-1">
+                <i data-lucide="mic" class="w-3 h-3"></i> <span id="micBtnLabel">Speak</span>
+              </button>
+              <button onclick="navigateTo('brain')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[11px] font-medium text-purple-200 hover:bg-purple-500/30 flex items-center gap-1">
+                <i data-lucide="message-square" class="w-3 h-3"></i> Text Chat
+              </button>
+              <button onclick="navigateTo('hey-ultron')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-600/50 text-[11px] font-medium text-slate-200 hover:border-cyan-400/50 flex items-center gap-1">
+                <i data-lucide="radio" class="w-3 h-3"></i> Wake Word
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Grid: Maya Status, Ultron Status, Recent Tasks, Memory Status -->
+        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-slate-950/60 border border-pink-500/25 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-pink-300 font-semibold">MAYA AI</span>
+              <span id="mayaReadyDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div id="mayaStatusProvider" class="text-xs font-bold mt-1 text-white">Gemini</div>
+            <div id="mayaStatusState" class="text-[11px] text-slate-400 mt-0.5">Ready • Voice ON</div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-cyan-500/25 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-cyan-300 font-semibold">ULTRON AI</span>
+              <span id="ultronReadyDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div id="ultronStatusProvider" class="text-xs font-bold mt-1 text-white">Gemini</div>
+            <div id="ultronStatusState" class="text-[11px] text-slate-400 mt-0.5">Standby • Tech Mode</div>
+          </div>
+
+          <div onclick="navigateTo('tasks')" class="cursor-pointer bg-slate-950/60 border border-blue-500/25 hover:border-blue-400/60 rounded-xl p-3 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-blue-300 font-semibold">RECENT TASKS</span>
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-blue-400"></i>
+            </div>
+            <div id="dashTaskCount" class="text-sm font-bold mt-1 text-white">0 Pending</div>
+            <div id="dashTaskTop" class="text-[11px] text-slate-400 truncate mt-0.5">Tap to manage</div>
+          </div>
+
+          <div onclick="navigateTo('memory')" class="cursor-pointer bg-slate-950/60 border border-purple-500/25 hover:border-purple-400/60 rounded-xl p-3 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-purple-300 font-semibold">MEMORY</span>
+              <i data-lucide="database" class="w-3.5 h-3.5 text-purple-400"></i>
+            </div>
+            <div id="dashMemoryCount" class="text-sm font-bold mt-1 text-white">0 Records</div>
+            <div id="dashMemoryState" class="text-[11px] text-emerald-400 mt-0.5">Active • Protected</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-SECTION NAVIGATION BAR -->
+    <nav class="glass rounded-2xl p-2 overflow-x-auto scrollbar-thin">
+      <div id="navTabs" class="flex items-center gap-1.5 min-w-max">
+        <button data-tab="tasks" onclick="navigateTo('tasks')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="list-todo" class="w-3.5 h-3.5"></i> 1. TASKS
+        </button>
+        <button data-tab="voice" onclick="navigateTo('voice')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i> 2. VOICE
+        </button>
+        <button data-tab="brain" onclick="navigateTo('brain')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> 3. BRAIN
+        </button>
+        <button data-tab="build" onclick="navigateTo('build')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> 4. BUILD
+        </button>
+        <button data-tab="connect" onclick="navigateTo('connect')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i> 5. CONNECT
+        </button>
+        <button data-tab="memory" onclick="navigateTo('memory')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> 6. MEMORY
+        </button>
+        <button data-tab="hey-ultron" onclick="navigateTo('hey-ultron')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="mic-2" class="w-3.5 h-3.5"></i> 7. HEY ULTRON
+        </button>
+        <button data-tab="deploy" onclick="navigateTo('deploy')" class="nav-tab px-3 py-2 rounded-xl border border-transparent text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 8. DEPLOY
+        </button>
+      </div>
+    </nav>
+
+    <!-- ================= SECTION 1: TASKS ================= -->
+    <section id="sec-tasks" class="section-panel space-y-4">
+      <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-hud text-base font-bold text-cyan-300">INTELLIGENT TASK COMMAND</h2>
+            <p class="text-xs text-slate-400">Add, edit, complete, or delegate tasks. Sensitive external actions require your explicit approval.</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="setTaskFilter('all')" id="filterAll" class="px-2.5 py-1 rounded-lg text-xs bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">All</button>
+            <button onclick="setTaskFilter('maya')" id="filterMaya" class="px-2.5 py-1 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-300">Maya</button>
+            <button onclick="setTaskFilter('ultron')" id="filterUltron" class="px-2.5 py-1 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-300">Ultron</button>
+          </div>
+        </div>
+
+        <form onsubmit="addTask(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <input id="taskTitleInput" type="text" required placeholder="e.g., Prepare daily briefing or review YouTube channel analytics..." class="md:col-span-5 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-400" />
+          <select id="taskCategoryInput" class="md:col-span-2 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+            <option value="Daily Briefing">Daily Briefing</option>
+            <option value="YouTube">YouTube Channel</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Reminder">Reminder</option>
+            <option value="Calendar">Calendar Event</option>
+            <option value="Notes">Notes</option>
+          </select>
+          <select id="taskAssistantInput" class="md:col-span-2 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+            <option value="maya">Assign: MAYA</option>
+            <option value="ultron">Assign: ULTRON</option>
+          </select>
+          <label class="md:col-span-2 flex items-center gap-1.5 text-xs text-amber-300 bg-slate-950/60 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <input id="taskSensitiveInput" type="checkbox" class="accent-amber-400" /> External Action
+          </label>
+          <button type="submit" class="md:col-span-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 text-white font-semibold rounded-xl px-3 py-2 text-xs">
+            + Add
+          </button>
+        </form>
+
+        <div id="taskListContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 2: VOICE ================= -->
+    <section id="sec-voice" class="section-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Voice Controls & Commands -->
+        <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-hud text-base font-bold text-cyan-300">VOICE INTELLIGENCE ENGINE</h2>
+              <p class="text-xs text-slate-400">Hindi, English &amp; Hinglish Speech-to-Text + TTS</p>
+            </div>
+            <span id="voiceEngineBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">Android/Web TTS Ready</span>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-semibold text-slate-300">Voice Input (Speech-to-Text)</div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleVoiceListening()" id="voicePageMicBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-xs font-semibold text-white flex items-center gap-2">
+                <i data-lucide="mic" class="w-4 h-4"></i> <span id="voicePageMicLabel">Start Listening</span>
+              </button>
+              <select id="sttLangSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="en-IN">English / Hinglish (en-IN)</option>
+                <option value="hi-IN">Hindi (hi-IN)</option>
+                <option value="en-US">English (en-US)</option>
+              </select>
+            </div>
+            <div id="sttTranscriptBox" class="text-xs text-cyan-200 bg-slate-900/80 rounded-lg p-2.5 min-h-[42px] border border-slate-800">
+              Tap "Start Listening" or try a quick Hindi/Hinglish voice command below...
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-slate-300 mb-2">Quick Voice Commands (Tap to Test)</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="runVoiceCommand('Hello Maya')" class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/40 text-xs text-pink-200 hover:bg-pink-500/25">"Hello Maya"</button>
+              <button onclick="runVoiceCommand('Hey Ultron')" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs text-cyan-200 hover:bg-cyan-500/25">"Hey Ultron"</button>
+              <button onclick="runVoiceCommand('Ultron, aaj ka schedule batao.')" class="px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-400/40 text-xs text-blue-200 hover:bg-blue-500/25">"Ultron, aaj ka schedule batao."</button>
+              <button onclick="runVoiceCommand('Maya, mujhe ek reminder lagana hai.')" class="px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs text-purple-200 hover:bg-purple-500/25">"Maya, mujhe ek reminder lagana hai."</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Independent Maya & Ultron Voice Settings -->
+        <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+          <h3 class="font-hud text-sm font-bold text-purple-300">VOICE PERSONALITY PROFILES</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Maya Voice -->
+            <div class="bg-slate-950/70 border border-pink-500/30 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-pink-300">MAYA (Female)</span>
+                <button onclick="previewVoice('maya')" class="px-2 py-1 rounded-lg bg-pink-500/20 text-[11px] text-pink-200 hover:bg-pink-500/30">Preview</button>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Browser / Android Voice</label>
+                <select id="mayaVoiceSelect" onchange="saveVoicePref('maya')" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs"></select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 flex justify-between"><span>Speed</span><span id="mayaSpeedVal">1.0x</span></label>
+                <input id="mayaSpeedSlider" type="range" min="0.7" max="1.5" step="0.05" value="1.0" oninput="saveVoicePref('maya')" class="w-full accent-pink-400" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 flex justify-between"><span>Pitch</span><span id="mayaPitchVal">1.15</span></label>
+                <input id="mayaPitchSlider" type="range" min="0.8" max="1.5" step="0.05" value="1.15" oninput="saveVoicePref('maya')" class="w-full accent-pink-400" />
+              </div>
+            </div>
+
+            <!-- Ultron Voice -->
+            <div class="bg-slate-950/70 border border-cyan-500/30 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-cyan-300">ULTRON (Male)</span>
+                <button onclick="previewVoice('ultron')" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-[11px] text-cyan-200 hover:bg-cyan-500/30">Preview</button>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Browser / Android Voice</label>
+                <select id="ultronVoiceSelect" onchange="saveVoicePref('ultron')" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs"></select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 flex justify-between"><span>Speed</span><span id="ultronSpeedVal">1.0x</span></label>
+                <input id="ultronSpeedSlider" type="range" min="0.7" max="1.5" step="0.05" value="1.0" oninput="saveVoicePref('ultron')" class="w-full accent-cyan-400" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 flex justify-between"><span>Pitch</span><span id="ultronPitchVal">0.85</span></label>
+                <input id="ultronPitchSlider" type="range" min="0.6" max="1.2" step="0.05" value="0.85" oninput="saveVoicePref('ultron')" class="w-full accent-cyan-400" />
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+            <strong>ElevenLabs Pro Voice:</strong> Optional. Add your ElevenLabs API key in <span class="text-cyan-300">8. DEPLOY</span> to upgrade from free Android/Browser TTS to neural voices.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 3: BRAIN (CHAT & AI ENGINE) ================= -->
+    <section id="sec-brain" class="section-panel hidden space-y-4">
+      <div class="glass rounded-2xl p-4 md:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 id="brainChatHeader" class="font-hud text-base font-bold text-pink-300">MAYA NEURAL CHAT</h2>
+            <p id="brainProviderInfo" class="text-xs text-slate-400">Provider: Gemini • Separate History &amp; Memory</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="testAiConnection()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200 hover:bg-cyan-500/30">Test AI Connection</button>
+            <button onclick="clearCurrentChat()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:text-white">Clear Chat</button>
+          </div>
+        </div>
+
+        <!-- Honest Connection Banner if no key -->
+        <div id="brainNoKeyBanner" class="bg-amber-500/10 border border-amber-400/40 rounded-xl p-3 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>AI Brain Status: NOT CONNECTED.</strong> Add your free Google Gemini API key (or Grok key) in Deploy to enable live AI responses. No fake AI answers are hardcoded.</span>
+          <button onclick="navigateTo('deploy')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-semibold text-xs">Configure API Key</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chatMessagesBox" class="h-80 md:h-96 overflow-y-auto scrollbar-thin space-y-3 p-2 bg-slate-950/60 rounded-xl border border-slate-800/80"></div>
+
+        <!-- Chat Input -->
+        <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+          <button type="button" onclick="toggleVoiceListening()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-cyan-300" title="Voice Input">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <input id="chatInput" type="text" placeholder="Ask Maya or Ultron in Hindi, English, or Hinglish..." class="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
+          <button type="submit" id="sendChatBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <span>Send</span> <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 4: BUILD (CUSTOMIZATION) ================= -->
+    <section id="sec-build" class="section-panel hidden space-y-4">
+      <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-hud text-base font-bold text-cyan-300">BUILD &amp; PERSONALITY STUDIO</h2>
+            <p class="text-xs text-slate-400">Customize Maya and Ultron independently — prompts, AI provider, language, and tools.</p>
+          </div>
+          <div class="flex gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+            <button onclick="selectBuildTarget('maya')" id="buildTargetMaya" class="px-3 py-1 rounded-lg text-xs font-semibold bg-pink-500/25 text-pink-200">MAYA Config</button>
+            <button onclick="selectBuildTarget('ultron')" id="buildTargetUltron" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400">ULTRON Config</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-400">Assistant Display Name</label>
+              <input id="buildNameInput" type="text" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs text-slate-400">AI Provider</label>
+                <select id="buildProviderSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                  <option value="gemini">Google Gemini (Free Tier)</option>
+                  <option value="grok">xAI Grok (Paid API)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">Model</label>
+                <select id="buildModelSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                  <option value="grok-3-mini">grok-3-mini</option>
+                  <option value="grok-3">grok-3</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Primary Language Mode</label>
+              <select id="buildLangSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="hinglish">Hinglish (Hindi + English Mix)</option>
+                <option value="hindi">Hindi (Devanagari / Natural)</option>
+                <option value="english">English</option>
+              </select>
+            </div>
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="text-xs font-semibold text-slate-300">Enabled Assistant Tools</div>
+              <label class="flex items-center justify-between text-xs"><span class="text-slate-300">Task &amp; Reminder Creation</span><input id="toolTasksChk" type="checkbox" class="accent-cyan-400" /></label>
+              <label class="flex items-center justify-between text-xs"><span class="text-slate-300">Memory Auto-Context</span><input id="toolMemChk" type="checkbox" class="accent-cyan-400" /></label>
+              <label class="flex items-center justify-between text-xs"><span class="text-slate-300">Voice Auto-Speak Replies</span><input id="toolSpeakChk" type="checkbox" class="accent-cyan-400" /></label>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-400">System Prompt (Personality &amp; Rules)</label>
+              <textarea id="buildPromptInput" rows="7" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs leading-relaxed"></textarea>
+            </div>
+            <div class="bg-slate-950/60 border border-purple-500/30 rounded-xl p-3">
+              <div class="text-xs font-semibold text-purple-300">Future Feature Expansion Slot</div>
+              <p class="text-[11px] text-slate-400 mt-1">Plugin Webhook / Custom Tool JSON endpoint (ready for IoT, Smart Home, or custom Python skills).</p>
+              <input id="buildWebhookInput" type="url" placeholder="https://your-custom-skill-endpoint.example/webhook" class="w-full mt-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <button onclick="saveBuildConfig()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-semibold">
+              Save Configuration
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 5: CONNECT (INTEGRATIONS) ================= -->
+    <section id="sec-connect" class="section-panel hidden space-y-4">
+      <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+        <div>
+          <h2 class="font-hud text-base font-bold text-cyan-300">CONNECT — OFFICIAL APP INTEGRATIONS</h2>
+          <p class="text-xs text-slate-400">Services remain <span class="text-amber-300 font-semibold">NOT CONNECTED</span> until valid OAuth / API credentials are configured and verified.</p>
+        </div>
+        <div id="integrationsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 6: MEMORY ================= -->
+    <section id="sec-memory" class="section-panel hidden space-y-4">
+      <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-hud text-base font-bold text-purple-300">PERSISTENT MEMORY ARCHITECTURE</h2>
+            <p class="text-xs text-slate-400">Separate MAYA MEMORY and ULTRON MEMORY. Sensitive info is blocked unless explicitly approved.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="selectMemoryTab('maya')" id="memTabMaya" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pink-500/25 border border-pink-400/50 text-pink-200">MAYA MEMORY</button>
+            <button onclick="selectMemoryTab('ultron')" id="memTabUltron" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300">ULTRON MEMORY</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="flex items-center gap-2">
+            <input id="memoryMasterToggle" type="checkbox" onchange="toggleMemoryMaster()" class="w-4 h-4 accent-purple-400" />
+            <label for="memoryMasterToggle" class="text-xs font-semibold text-slate-200">Enable Persistent Memory for <span id="memTargetLabel">MAYA</span></label>
+          </div>
+          <span class="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-full">Privacy Guard Active</span>
+        </div>
+
+        <form onsubmit="addMemoryRecord(event)" class="flex flex-col sm:flex-row gap-2">
+          <input id="memoryContentInput" type="text" required placeholder="e.g., User prefers morning briefings at 8:00 AM in Hinglish..." class="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <select id="memoryCatInput" class="bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+            <option value="preference">Preference</option>
+            <option value="project">Project</option>
+            <option value="schedule">Schedule</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 text-white text-xs font-semibold">Save Memory</button>
+        </form>
+
+        <div id="memoryListContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 7: HEY ULTRON ================= -->
+    <section id="sec-hey-ultron" class="section-panel hidden space-y-4">
+      <div class="glass rounded-2xl p-4 md:p-5 space-y-4">
+        <div>
+          <h2 class="font-hud text-base font-bold text-cyan-300">HEY ULTRON &amp; HEY MAYA — VOICE ACTIVATION</h2>
+          <p class="text-xs text-slate-400">Transparent wake-word controls, microphone permissions, and Android background constraints.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold text-cyan-300">"Hey Ultron" Activation</div>
+                <div class="text-[11px] text-slate-400">Listen for "Hey Ultron" when app/foreground service is active</div>
+              </div>
+              <input id="wakeUltronToggle" type="checkbox" onchange="saveWakeSettings()" class="w-4 h-4 accent-cyan-400" />
+            </label>
+            <label class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold text-pink-300">"Hey Maya" Activation</div>
+                <div class="text-[11px] text-slate-400">Listen for "Hey Maya" or "Hello Maya" when active</div>
+              </div>
+              <input id="wakeMayaToggle" type="checkbox" onchange="saveWakeSettings()" class="w-4 h-4 accent-pink-400" />
+            </label>
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400">Microphone Permission</div>
+                <div id="micPermStatus" class="text-xs font-bold text-amber-300">Checking...</div>
+              </div>
+              <button onclick="requestMicPermission()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200">Check / Request Mic</button>
+            </div>
+            <button onclick="toggleVoiceListening()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-semibold">
+              Manual Voice Activation Now
+            </button>
+          </div>
+
+          <div class="bg-slate-950/70 border border-amber-500/30 rounded-xl p-4 space-y-2.5 text-xs text-slate-300">
+            <div class="font-semibold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i> Android OS Background &amp; Battery Rules
+            </div>
+            <p>Android 12–15 strictly blocks apps from secretly recording audio in the background without a visible system microphone indicator and an active <strong>Foreground Service (`microphone` type)</strong>.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-400">
+              <li><strong>No Silent Recording:</strong> Maya &amp; Ultron never record continuously in the background without your explicit toggle.</li>
+              <li><strong>Battery Optimization:</strong> For reliable foreground wake-word support in the Android APK build, disable battery optimization for the app in Android Settings.</li>
+              <li><strong>PWA / Web Mode:</strong> Browser microphone works only while the tab/app is open on screen.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 8: DEPLOY (API KEYS, MONETIZATION, ANDROID) ================= -->
+    <section id="sec-deploy" class="section-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- API Key Vault -->
+        <div class="glass rounded-2xl p-4 md:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-hud text-base font-bold text-cyan-300">API KEY VAULT</h2>
+              <p class="text-xs text-slate-400">Keys stay in your local browser vault or FastAPI backend `.env` — never hardcoded.</p>
+            </div>
+          </div>
+          <div id="apiKeysList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Monetization & Android APK Packaging -->
+        <div class="space-y-4">
+          <div class="glass rounded-2xl p-4 md:p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-hud text-sm font-bold text-purple-300">MONETIZATION MODULE</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">NOT CONNECTED</span>
+            </div>
+            <p class="text-xs text-slate-400">No simulated revenue is displayed. Connect YouTube Data API + YouTube Analytics OAuth in Section 5 to view verified channel monetization status.</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-400">YouTube Partner Status</div>
+                <div class="text-xs font-bold text-slate-200 mt-0.5">Unverified (OAuth Required)</div>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-400">Verified Revenue</div>
+                <div class="text-xs font-bold text-slate-200 mt-0.5">-- (API Not Connected)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 md:p-5 space-y-2.5">
+            <h3 class="font-hud text-sm font-bold text-cyan-300">ANDROID PWA &amp; APK DEPLOYMENT</h3>
+            <ol class="list-decimal pl-4 text-xs text-slate-300 space-y-1.5">
+              <li><strong>Install as Android PWA:</strong> Host `frontend/` on HTTPS, open in Chrome on Android, tap Menu &rarr; <em>Add to Home Screen</em>.</li>
+              <li><strong>Build Native Android APK:</strong> Use the included `capacitor.config.json` &amp; `README.md` in the downloadable full-stack ZIP (`npx cap add android` &rarr; Android Studio &rarr; Build APK).</li>
+              <li><strong>Secure Backend:</strong> Run `uvicorn main:app --host 0.0.0.0 --port 8000` with your `.env` keys so secret keys never touch client JS.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- IN-PAGE PERMISSION / SETTINGS MODAL -->
+  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 border border-cyan-400/40">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="font-hud text-sm font-bold text-cyan-300">Modal</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="modalBody" class="text-xs text-slate-300 space-y-3"></div>
+      <div id="modalActions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden glass px-4 py-2.5 rounded-xl border border-cyan-400/50 text-xs font-medium text-cyan-100 shadow-xl"></div>
+
+  <script>
+    // ================= STATE & PERSISTENCE =================
+    const STORAGE_KEY = 'maya_ultron_v3_state';
+    const defaultState = {
+      activeAssistant: 'maya',
+      activeTab: 'tasks',
+      buildTarget: 'maya',
+      memoryTab: 'maya',
+      taskFilter: 'all',
+      userProfile: { name: 'Commander', notifications: true },
+      assistants: {
+        maya: {
+          name: 'MAYA',
+          provider: 'gemini',
+          model: 'gemini-2.5-flash',
+          language: 'hinglish',
+          memoryEnabled: true,
+          tools: { tasks: true, memory: true, autoSpeak: true },
+          webhook: '',
+          voice: { name: '', rate: 1.0, pitch: 1.15 },
+          systemPrompt: 'You are MAYA, an intelligent, caring, friendly, and playfully warm female AI assistant. You fluently understand and respond in Hindi, English, and Hinglish. Always ask explicit permission before performing sensitive external actions.'
+        },
+        ultron: {
+          name: 'ULTRON',
+          provider: 'gemini',
+          model: 'gemini-2.5-flash',
+          language: 'hinglish',
+          memoryEnabled: true,
+          tools: { tasks: true, memory: true, autoSpeak: true },
+          webhook: '',
+          voice: { name: '', rate: 1.0, pitch: 0.85 },
+          systemPrompt: 'You are ULTRON, an intelligent, professional, confident male AI assistant and technology/productivity specialist. You fluently understand Hindi, English, and Hinglish. Keep answers structured, concise, and never fabricate unverified API data.'
+        }
+      },
+      tasks: [
+        { id: 1, title: 'Prepare daily morning briefing', category: 'Daily Briefing', assistant: 'maya', completed: false, sensitive: false },
+        { id: 2, title: 'Review YouTube channel analytics (requires OAuth)', category: 'YouTube', assistant: 'ultron', completed: false, sensitive: true },
+        { id: 3, title: 'Organize evening study & coding schedule', category: 'Notes', assistant: 'ultron', completed: true, sensitive: false }
+      ],
+      memories: {
+        maya: [
+          { id: 101, content: 'User prefers warm Hinglish responses for daily reminders.', category: 'preference' }
+        ],
+        ultron: [
+          { id: 201, content: 'User builds Android AI & productivity projects.', category: 'project' }
+        ]
+      },
+      chats: {
+        maya: [],
+        ultron: []
+      },
+      apiKeys: {
+        gemini: '',
+        grok: '',
+        elevenlabs: '',
+        youtube: '',
+        google_oauth: ''
+      },
+      integrations: {
+        gmail: { name: 'Gmail', connected: false, free: 'Free (OAuth)', desc: 'Read authorized emails, summarize threads, prepare drafts, send only after confirmation.', perms: { read: true, draft: true, sendConfirm: true }, configVal: '' },
+        calendar: { name: 'Google Calendar', connected: false, free: 'Free (OAuth)', desc: 'Read authorized events, create reminders, update events after confirmation.', perms: { read: true, create: true, updateConfirm: true }, configVal: '' },
+        youtube: { name: 'YouTube Data API', connected: false, free: 'Free Quota', desc: 'Access authorized channel info & analytics where permitted. No unsupported actions.', perms: { channelInfo: true, analytics: false }, configVal: '' },
+        whatsapp: { name: 'WhatsApp Business Cloud API', connected: false, free: 'Official API Only', desc: 'Official Meta Cloud API integration only. Personal WhatsApp chats cannot be accessed without official API.', perms: { templates: true }, configVal: '' }
+      },
+      wake: { ultron: false, maya: false }
+    };
+
+    let state = loadState();
+    let isListening = false;
+    let recognition = null;
+    let wavePhase = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* storage blocked in private mode */ }
+      updateDashboardStats();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    // ================= NAVIGATION & ASSISTANT SWITCHING =================
+    function switchAssistant(who) {
+      state.activeAssistant = who;
+      saveState();
+      renderAssistantTheme();
+      renderChat();
+      showToast(`Switched active core to ${state.assistants[who].name}`);
+    }
+
+    function renderAssistantTheme() {
+      const isMaya = state.activeAssistant === 'maya';
+      const mayaBtn = document.getElementById('switchMayaBtn');
+      const ultronBtn = document.getElementById('switchUltronBtn');
+      mayaBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${isMaya ? 'bg-pink-500/30 text-pink-100 border border-pink-400/60' : 'text-slate-400 hover:text-white'}`;
+      ultronBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${!isMaya ? 'bg-cyan-500/30 text-cyan-100 border border-cyan-400/60' : 'text-slate-400 hover:text-white'}`;
+
+      const hero = document.getElementById('dashboardHero');
+      hero.className = `glass rounded-2xl p-4 md:p-5 transition-all duration-300 ${isMaya ? 'glass-maya' : 'glass-ultron'}`;
+
+      const title = document.getElementById('activeCoreTitle');
+      const sub = document.getElementById('activeCoreSubtitle');
+      const brainHdr = document.getElementById('brainChatHeader');
+      if (isMaya) {
+        title.textContent = `${state.assistants.maya.name} AI`;
+        title.className = 'font-hud text-lg font-bold text-pink-300 truncate';
+        sub.textContent = 'Caring, friendly & playful • Hindi / English / Hinglish';
+        brainHdr.textContent = `${state.assistants.maya.name} NEURAL CHAT`;
+        brainHdr.className = 'font-hud text-base font-bold text-pink-300';
+      } else {
+        title.textContent = `${state.assistants.ultron.name} AI`;
+        title.className = 'font-hud text-lg font-bold text-cyan-300 truncate';
+        sub.textContent = 'Confident tech & productivity specialist • Hindi / English / Hinglish';
+        brainHdr.textContent = `${state.assistants.ultron.name} NEURAL CHAT`;
+        brainHdr.className = 'font-hud text-base font-bold text-cyan-300';
+      }
+      renderNavTabs();
+      updateDashboardStats();
+    }
+
+    function navigateTo(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.section-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`sec-${tab}`);
+      if (target) target.classList.remove('hidden');
+      renderNavTabs();
+      saveState();
+    }
+
+    function renderNavTabs() {
+      const activeClass = state.activeAssistant === 'maya' ? 'nav-pill-active-maya' : 'nav-pill-active-ultron';
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isAct = btn.getAttribute('data-tab') === state.activeTab;
+        btn.className = `nav-tab px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${isAct ? activeClass : 'border-transparent text-slate-400 hover:text-white hover:bg-slate-900/50'}`;
+      });
+    }
+
+    function updateDashboardStats() {
+      const pending = state.tasks.filter(t => !t.completed);
+      document.getElementById('dashTaskCount').textContent = `${pending.length} Pending`;
+      document.getElementById('dashTaskTop').textContent = pending.length ? pending[0].title : 'All tasks completed';
+
+      const cur = state.activeAssistant;
+      const memList = state.memories[cur] || [];
+      document.getElementById('dashMemoryCount').textContent = `${memList.length} Records`;
+      document.getElementById('dashMemoryState').textContent = state.assistants[cur].memoryEnabled ? 'Active • Protected' : 'Paused (OFF)';
+
+      const prov = state.assistants[cur].provider;
+      const hasKey = Boolean(state.apiKeys[prov]);
+      const dot = document.getElementById('hdrAiStatusDot');
+      const txt = document.getElementById('hdrAiStatusText');
+      if (hasKey) {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = `AI: CONNECTED (${prov.toUpperCase()})`;
+        document.getElementById('brainNoKeyBanner').classList.add('hidden');
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'AI: NOT CONNECTED';
+        document.getElementById('brainNoKeyBanner').classList.remove('hidden');
+      }
+      document.getElementById('mayaStatusProvider').textContent = state.assistants.maya.provider.toUpperCase();
+      document.getElementById('ultronStatusProvider').textContent = state.assistants.ultron.provider.toUpperCase();
+      document.getElementById('brainProviderInfo').textContent = `Provider: ${state.assistants[cur].provider.toUpperCase()} (${state.assistants[cur].model}) • Separate History & Memory`;
+    }
+
+    // ================= 1. TASKS =================
+    function setTaskFilter(f) {
+      state.taskFilter = f;
+      renderTasks();
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) return;
+      const category = document.getElementById('taskCategoryInput').value;
+      const assistant = document.getElementById('taskAssistantInput').value;
+      const sensitive = document.getElementById('taskSensitiveInput').checked;
+      state.tasks.unshift({ id: Date.now(), title, category, assistant, completed: false, sensitive });
+      document.getElementById('taskTitleInput').value = '';
+      document.getElementById('taskSensitiveInput').checked = false;
+      saveState();
+      renderTasks();
+      showToast('Task added to command queue');
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (!t.completed && t.sensitive) {
+        openConfirmModal(
+          'Permission Required',
+          `"${t.title}" is marked as a sensitive external action. Do you explicitly authorize ${t.assistant.toUpperCase()} to mark/execute this?`,
+          () => {
+            t.completed = true;
+            saveState();
+            renderTasks();
+            showToast('Authorized & completed');
+          }
+        );
+        return;
+      }
+      t.completed = !t.completed;
+      saveState();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const box = document.getElementById('taskListContainer');
+      const items = state.tasks.filter(t => state.taskFilter === 'all' || t.assistant === state.taskFilter);
+      if (!items.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No tasks in this view. Add one above.</div>';
+        return;
+      }
+      box.innerHTML = items.map(t => `
+        <div class="flex items-center justify-between gap-3 bg-slate-950/70 border ${t.completed ? 'border-slate-800/60 opacity-60' : 'border-slate-700/70'} rounded-xl p-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask(${t.id})" class="w-4 h-4 accent-cyan-400 cursor-pointer" />
+            <div class="min-w-0">
+              <div class="text-sm ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'} truncate">${escapeHtml(t.title)}</div>
+              <div class="flex flex-wrap gap-1.5 mt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${t.assistant === 'maya' ? 'bg-pink-500/20 text-pink-300' : 'bg-cyan-500/20 text-cyan-300'}">${t.assistant.toUpperCase()}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(t.category)}</span>
+                ${t.sensitive ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Requires Permission</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <button onclick="deleteTask(${t.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400" title="Delete">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ================= 2 & 7. VOICE & HEY ULTRON =================
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const mayaSel = document.getElementById('mayaVoiceSelect');
+      const ultronSel = document.getElementById('ultronVoiceSelect');
+      if (!voices.length) return;
+      const optionsHtml = voices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${v.lang})</option>`).join('');
+      mayaSel.innerHTML = optionsHtml;
+      ultronSel.innerHTML = optionsHtml;
+      if (state.assistants.maya.voice.name) mayaSel.value = state.assistants.maya.voice.name;
+      if (state.assistants.ultron.voice.name) ultronSel.value = state.assistants.ultron.voice.name;
+    }
+
+    function saveVoicePref(who) {
+      state.assistants[who].voice.name = document.getElementById(`${who}VoiceSelect`).value;
+      state.assistants[who].voice.rate = parseFloat(document.getElementById(`${who}SpeedSlider`).value);
+      state.assistants[who].voice.pitch = parseFloat(document.getElementById(`${who}PitchSlider`).value);
+      document.getElementById(`${who}SpeedVal`).textContent = `${state.assistants[who].voice.rate.toFixed(2)}x`;
+      document.getElementById(`${who}PitchVal`).textContent = state.assistants[who].voice.pitch.toFixed(2);
+      saveState();
+    }
+
+    function previewVoice(who) {
+      const sample = who === 'maya'
+        ? 'Namaste! Main Maya hoon. Aapki personal AI assistant. Bataiye aaj kya madad karoon?'
+        : 'Ultron online. Systems operational. Aaj ka schedule aur tasks review karne ke liye ready hoon.';
+      speakText(sample, who);
+    }
+
+    async function speakText(text, who) {
+      const elevenKey = state.apiKeys.elevenlabs;
+      if (elevenKey) {
+        try {
+          const voiceId = who === 'maya' ? 'EXAVITQu4vr4xnSDxMaL' : 'ErXwobaYiN019PkySvjV';
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+            method: 'POST',
+            headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text.slice(0, 1200), model_id: 'eleven_multilingual_v2' })
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const audio = new Audio(URL.createObjectURL(blob));
+            audio.play();
+            return;
+          }
+        } catch (e) { /* fall back to browser TTS */ }
+      }
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const pref = state.assistants[who].voice;
+      const voices = window.speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.name === pref.name);
+      if (chosen) utter.voice = chosen;
+      utter.rate = pref.rate || 1.0;
+      utter.pitch = pref.pitch || (who === 'maya' ? 1.15 : 0.85);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoiceListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Speech Recognition not supported in this browser. Use text chat or Android Chrome.');
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        isListening = false;
+        updateListeningUI();
+        return;
+      }
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = document.getElementById('sttLangSelect').value || 'en-IN';
+        recognition.interimResults = true;
+        recognition.onstart = () => { isListening = true; updateListeningUI(); };
+        recognition.onend = () => { isListening = false; updateListeningUI(); };
+        recognition.onerror = (err) => {
+          isListening = false;
+          updateListeningUI();
+          showToast(`Mic error: ${err.error}. Check microphone permissions.`);
+        };
+        recognition.onresult = (ev) => {
+          const transcript = Array.from(ev.results).map(r => r[0].transcript).join('');
+          document.getElementById('sttTranscriptBox').textContent = transcript;
+          if (ev.results[0].isFinal) {
+            runVoiceCommand(transcript);
+          }
+        };
+        recognition.start();
+      } catch (e) {
+        showToast('Could not start microphone.');
+      }
+    }
+
+    function updateListeningUI() {
+      document.getElementById('micBtnLabel').textContent = isListening ? 'Listening...' : 'Speak';
+      document.getElementById('voicePageMicLabel').textContent = isListening ? 'Stop Listening' : 'Start Listening';
+    }
+
+    function runVoiceCommand(cmd) {
+      document.getElementById('sttTranscriptBox').textContent = `Heard: "${cmd}"`;
+      const lower = cmd.toLowerCase();
+      if (lower.includes('hello maya') || lower.includes('hey maya') || lower.startsWith('maya')) {
+        switchAssistant('maya');
+      } else if (lower.includes('hey ultron') || lower.startsWith('ultron')) {
+        switchAssistant('ultron');
+      }
+      navigateTo('brain');
+      document.getElementById('chatInput').value = cmd;
+      sendChatMessage();
+    }
+
+    async function requestMicPermission() {
+      const statusEl = document.getElementById('micPermStatus');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Unavailable in this environment';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        statusEl.textContent = 'GRANTED';
+        statusEl.className = 'text-xs font-bold text-emerald-400';
+        showToast('Microphone permission granted');
+      } catch (e) {
+        statusEl.textContent = 'DENIED / BLOCKED';
+        statusEl.className = 'text-xs font-bold text-rose-400';
+      }
+    }
+
+    function saveWakeSettings() {
+      state.wake.ultron = document.getElementById('wakeUltronToggle').checked;
+      state.wake.maya = document.getElementById('wakeMayaToggle').checked;
+      saveState();
+      showToast('Wake-word preferences saved');
+    }
+
+    // ================= 3. BRAIN (REAL AI API CALLS) =================
+    async function sendChatMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const who = state.activeAssistant;
+      const cfg = state.assistants[who];
+      state.chats[who].push({ role: 'user', content: text, ts: new Date().toLocaleTimeString() });
+      saveState();
+      renderChat();
+
+      const key = state.apiKeys[cfg.provider];
+      if (!key) {
+        state.chats[who].push({
+          role: 'system_err',
+          content: `${cfg.provider.toUpperCase()} API is NOT CONNECTED. Open Section 8 (DEPLOY) and enter your ${cfg.provider === 'gemini' ? 'free Google Gemini' : 'Grok'} API key to get real AI responses.`,
+          ts: new Date().toLocaleTimeString()
+        });
+        saveState();
+        renderChat();
+        return;
+      }
+
+      const btn = document.getElementById('sendChatBtn');
+      btn.disabled = true;
+      btn.textContent = 'Thinking...';
+
+      try {
+        const mems = cfg.memoryEnabled && cfg.tools.memory ? (state.memories[who] || []).map(m => `- ${m.content}`).join('\n') : '';
+        const sysPrompt = `${cfg.systemPrompt}\nLanguage mode: ${cfg.language}.\n${mems ? 'Approved User Memories:\n' + mems : ''}`;
+        let reply = '';
+
+        if (cfg.provider === 'gemini') {
+          const model = cfg.model.startsWith('gemini') ? cfg.model : 'gemini-2.5-flash';
+          const historyContents = state.chats[who]
+            .filter(m => m.role === 'user' || m.role === 'assistant')
+            .slice(-10)
+            .map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] }));
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: historyContents
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Gemini API error');
+          reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response text returned.';
+        } else {
+          const model = cfg.model.startsWith('grok') ? cfg.model : 'grok-3-mini';
+          const msgs = [{ role: 'system', content: sysPrompt }];
+          state.chats[who].filter(m => m.role === 'user' || m.role === 'assistant').slice(-10).forEach(m => {
+            msgs.push({ role: m.role, content: m.content });
+          });
+          const res = await fetch('https://api.x.ai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, messages: msgs })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Grok API error');
+          reply = data.choices?.[0]?.message?.content || 'No response text returned.';
+        }
+
+        state.chats[who].push({ role: 'assistant', content: reply, ts: new Date().toLocaleTimeString() });
+        saveState();
+        renderChat();
+        if (cfg.tools.autoSpeak) speakText(reply, who);
+      } catch (err) {
+        state.chats[who].push({ role: 'system_err', content: `API Error: ${err.message}`, ts: new Date().toLocaleTimeString() });
+        saveState();
+        renderChat();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Send</span> <i data-lucide="send" class="w-3.5 h-3.5"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    async function testAiConnection() {
+      const who = state.activeAssistant;
+      const prov = state.assistants[who].provider;
+      const key = state.apiKeys[prov];
+      if (!key) {
+        showToast(`No ${prov.toUpperCase()} API key configured.`);
+        return;
+      }
+      showToast(`Testing ${prov.toUpperCase()} connection...`);
+      try {
+        if (prov === 'gemini') {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (!r.ok) throw new Error('Invalid Gemini key');
+          showToast('Gemini API connection verified!');
+        } else {
+          const r = await fetch('https://api.x.ai/v1/models', { headers: { Authorization: `Bearer ${key}` } });
+          if (!r.ok) throw new Error('Invalid Grok key');
+          showToast('Grok API connection verified!');
+        }
+      } catch (e) {
+        showToast(`Connection failed: ${e.message}`);
+      }
+    }
+
+    function clearCurrentChat() {
+      state.chats[state.activeAssistant] = [];
+      saveState();
+      renderChat();
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessagesBox');
+      const who = state.activeAssistant;
+      const msgs = state.chats[who] || [];
+      if (!msgs.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 text-center py-12">Start a conversation with <strong>${state.assistants[who].name}</strong> in Hindi, English, or Hinglish.</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="max-w-[82%] bg-blue-600/30 border border-blue-400/40 rounded-2xl rounded-br-sm px-3.5 py-2 text-xs text-slate-100">${escapeHtml(m.content)}<div class="text-[10px] text-slate-400 mt-1 text-right">${m.ts}</div></div></div>`;
+        }
+        if (m.role === 'system_err') {
+          return `<div class="flex justify-start"><div class="max-w-[88%] bg-amber-500/15 border border-amber-400/40 rounded-xl px-3.5 py-2 text-xs text-amber-200">${escapeHtml(m.content)}</div></div>`;
+        }
+        const borderCls = who === 'maya' ? 'border-pink-400/40 bg-pink-500/10' : 'border-cyan-400/40 bg-cyan-500/10';
+        return `<div class="flex justify-start"><div class="max-w-[85%] border ${borderCls} rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs text-slate-100 whitespace-pre-wrap">${escapeHtml(m.content)}<div class="text-[10px] text-slate-400 mt-1">${state.assistants[who].name} • ${m.ts}</div></div></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ================= 4. BUILD =================
+    function selectBuildTarget(who) {
+      state.buildTarget = who;
+      document.getElementById('buildTargetMaya').className = `px-3 py-1 rounded-lg text-xs font-semibold ${who === 'maya' ? 'bg-pink-500/25 text-pink-200' : 'text-slate-400'}`;
+      document.getElementById('buildTargetUltron').className = `px-3 py-1 rounded-lg text-xs font-semibold ${who === 'ultron' ? 'bg-cyan-500/25 text-cyan-200' : 'text-slate-400'}`;
+      const c = state.assistants[who];
+      document.getElementById('buildNameInput').value = c.name;
+      document.getElementById('buildProviderSelect').value = c.provider;
+      document.getElementById('buildModelSelect').value = c.model;
+      document.getElementById('buildLangSelect').value = c.language;
+      document.getElementById('buildPromptInput').value = c.systemPrompt;
+      document.getElementById('buildWebhookInput').value = c.webhook || '';
+      document.getElementById('toolTasksChk').checked = c.tools.tasks;
+      document.getElementById('toolMemChk').checked = c.tools.memory;
+      document.getElementById('toolSpeakChk').checked = c.tools.autoSpeak;
+    }
+
+    function saveBuildConfig() {
+      const who = state.buildTarget;
+      const c = state.assistants[who];
+      c.name = document.getElementById('buildNameInput').value.trim() || who.toUpperCase();
+      c.provider = document.getElementById('buildProviderSelect').value;
+      c.model = document.getElementById('buildModelSelect').value;
+      c.language = document.getElementById('buildLangSelect').value;
+      c.systemPrompt = document.getElementById('buildPromptInput').value.trim();
+      c.webhook = document.getElementById('buildWebhookInput').value.trim();
+      c.tools.tasks = document.getElementById('toolTasksChk').checked;
+      c.tools.memory = document.getElementById('toolMemChk').checked;
+      c.tools.autoSpeak = document.getElementById('toolSpeakChk').checked;
+      saveState();
+      renderAssistantTheme();
+      showToast(`${c.name} configuration saved`);
+    }
+
+    // ================= 5. CONNECT (INTEGRATIONS) =================
+    function renderIntegrations() {
+      const grid = document.getElementById('integrationsGrid');
+      grid.innerHTML = Object.entries(state.integrations).map(([key, item]) => `
+        <div class="bg-slate-950/70 border ${item.connected ? 'border-emerald-400/40' : 'border-slate-800'} rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${item.free}</div>
+            </div>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full font-semibold ${item.connected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
+              ${item.connected ? 'CONFIGURED' : 'NOT CONNECTED'}
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">${item.desc}</p>
+          <div class="flex gap-2">
+            <button onclick="configureIntegration('${key}')" class="flex-1 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-semibold text-cyan-200">
+              ${item.connected ? 'Configure' : 'Connect'}
+            </button>
+            ${item.connected ? `<button onclick="disconnectIntegration('${key}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-xs text-rose-300">Disconnect</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function configureIntegration(key) {
+      const item = state.integrations[key];
+      openConfirmModal(
+        `Configure ${item.name}`,
+        `Enter OAuth Client ID or Official API Token for ${item.name}. Note: Full OAuth token exchange requires running the FastAPI backend.`,
+        () => {
+          const val = document.getElementById('modalCfgInput').value.trim();
+          if (!val) {
+            showToast('Credential required — status remains NOT CONNECTED');
+            return;
+          }
+          item.configVal = val;
+          item.connected = true;
+          saveState();
+          renderIntegrations();
+          showToast(`${item.name} credentials saved`);
+        },
+        `<input id="modalCfgInput" type="password" value="${escapeHtml(item.configVal || '')}" placeholder="Paste OAuth Client ID / Official Token" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />`
+      );
+    }
+
+    function disconnectIntegration(key) {
+      state.integrations[key].connected = false;
+      state.integrations[key].configVal = '';
+      saveState();
+      renderIntegrations();
+      showToast(`${state.integrations[key].name} disconnected`);
+    }
+
+    // ================= 6. MEMORY =================
+    function selectMemoryTab(who) {
+      state.memoryTab = who;
+      document.getElementById('memTabMaya').className = `px-3 py-1.5 rounded-xl text-xs font-semibold ${who === 'maya' ? 'bg-pink-500/25 border border-pink-400/50 text-pink-200' : 'bg-slate-900 border border-slate-700 text-slate-300'}`;
+      document.getElementById('memTabUltron').className = `px-3 py-1.5 rounded-xl text-xs font-semibold ${who === 'ultron' ? 'bg-cyan-500/25 border border-cyan-400/50 text-cyan-200' : 'bg-slate-900 border border-slate-700 text-slate-300'}`;
+      document.getElementById('memTargetLabel').textContent = state.assistants[who].name;
+      document.getElementById('memoryMasterToggle').checked = state.assistants[who].memoryEnabled;
+      renderMemories();
+    }
+
+    function toggleMemoryMaster() {
+      const who = state.memoryTab;
+      state.assistants[who].memoryEnabled = document.getElementById('memoryMasterToggle').checked;
+      saveState();
+      showToast(`${state.assistants[who].name} memory ${state.assistants[who].memoryEnabled ? 'enabled' : 'paused'}`);
+    }
+
+    function addMemoryRecord(e) {
+      e.preventDefault();
+      const input = document.getElementById('memoryContentInput');
+      const content = input.value.trim();
+      if (!content) return;
+      const sensitivePattern = /(password|pin|cvv|aadhaar|pan card|otp)/i;
+      if (sensitivePattern.test(content)) {
+        openConfirmModal('Sensitive Data Warning', 'This memory looks like it contains a password, ID, or PIN. Are you sure you want to store it?', () => {
+          commitMemory(content);
+        });
+        return;
+      }
+      commitMemory(content);
+    }
+
+    function commitMemory(content) {
+      const who = state.memoryTab;
+      const cat = document.getElementById('memoryCatInput').value;
+      state.memories[who].unshift({ id: Date.now(), content, category: cat });
+      document.getElementById('memoryContentInput').value = '';
+      saveState();
+      renderMemories();
+      showToast(`Saved to ${state.assistants[who].name} Memory`);
+    }
+
+    function deleteMemory(id) {
+      const who = state.memoryTab;
+      state.memories[who] = state.memories[who].filter(m => m.id !== id);
+      saveState();
+      renderMemories();
+    }
+
+    function renderMemories() {
+      const who = state.memoryTab;
+      const box = document.getElementById('memoryListContainer');
+      const items = state.memories[who] || [];
+      if (!items.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No memory records stored yet.</div>';
+        return;
+      }
+      box.innerHTML = items.map(m => `
+        <div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div>
+            <div class="text-xs text-slate-100">${escapeHtml(m.content)}</div>
+            <span class="text-[10px] text-purple-300 uppercase">${escapeHtml(m.category)}</span>
+          </div>
+          <button onclick="deleteMemory(${m.id})" class="p-1.5 text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ================= 8. DEPLOY (API KEY VAULT) =================
+    const API_META = [
+      { id: 'gemini', label: 'Google Gemini API Key', tier: 'FREE TIER AVAILABLE', placeholder: 'AIza...' },
+      { id: 'grok', label: 'xAI Grok API Key', tier: 'PAID SERVICE', placeholder: 'xai-...' },
+      { id: 'elevenlabs', label: 'ElevenLabs Voice API Key', tier: 'FREE / PAID', placeholder: 'sk_...' },
+      { id: 'youtube', label: 'YouTube Data API Key', tier: 'FREE QUOTA', placeholder: 'AIza...' },
+      { id: 'google_oauth', label: 'Google OAuth Client ID', tier: 'FREE (OAUTH)', placeholder: '123456.apps.googleusercontent.com' }
+    ];
+
+    function renderApiKeys() {
+      const box = document.getElementById('apiKeysList');
+      box.innerHTML = API_META.map(k => {
+        const has = Boolean(state.apiKeys[k.id]);
+        return `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-200">${k.label}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${has ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${k.tier} • ${has ? 'SET' : 'NOT SET'}</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="keyInput_${k.id}" type="password" value="${escapeHtml(state.apiKeys[k.id] || '')}" placeholder="${k.placeholder}" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+              <button onclick="saveApiKey('${k.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200">Save</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveApiKey(id) {
+      const val = document.getElementById(`keyInput_${id}`).value.trim();
+      state.apiKeys[id] = val;
+      saveState();
+      renderApiKeys();
+      showToast(val ? `${id.toUpperCase()} key saved locally` : `${id.toUpperCase()} key cleared`);
+    }
+
+    // ================= MODALS & SETTINGS =================
+    function openConfirmModal(title, message, onConfirm, extraHtml = '') {
+      const modal = document.getElementById('appModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = `<p>${escapeHtml(message)}</p>${extraHtml}`;
+      document.getElementById('modalActions').innerHTML = `
+        <button onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Cancel</button>
+        <button id="modalConfirmBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs">Confirm</button>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function openSettingsModal() {
+      openConfirmModal(
+        'Master Settings',
+        'Manage profile, notifications, or reset local storage.',
+        () => {
+          state.userProfile.name = document.getElementById('setNameInput').value.trim() || 'Commander';
+          state.userProfile.notifications = document.getElementById('setNotifChk').checked;
+          saveState();
+          showToast('Master settings updated');
+        },
+        `
+          <div class="space-y-2.5">
+            <div><label class="text-[11px] text-slate-400">Your Name</label><input id="setNameInput" type="text" value="${escapeHtml(state.userProfile.name)}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+            <label class="flex items-center justify-between text-xs"><span>Enable Notifications</span><input id="setNotifChk" type="checkbox" ${state.userProfile.notifications ? 'checked' : ''} class="accent-cyan-400" /></label>
+            <button type="button" onclick="resetAllData()" class="w-full py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs">Reset All Local Data</button>
+          </div>
+        `
+      );
+    }
+
+    function resetAllData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = JSON.parse(JSON.stringify(defaultState));
+      closeModal();
+      initUI();
+      showToast('System reset to factory defaults');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('appModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ================= WAVEFORM ANIMATION =================
+    function drawWaveform() {
+      const canvas = document.getElementById('waveformCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+      const bars = 36;
+      const baseR = 38;
+      const color = state.activeAssistant === 'maya' ? 'rgba(236, 72, 153, 0.75)' : 'rgba(34, 211, 238, 0.8)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < bars; i++) {
+        const angle = (i / bars) * Math.PI * 2;
+        const amp = isListening ? (6 + Math.sin(wavePhase * 3 + i * 0.7) * 8) : (2 + Math.sin(wavePhase + i * 0.5) * 3);
+        const x1 = cx + Math.cos(angle) * baseR;
+        const y1 = cy + Math.sin(angle) * baseR;
+        const x2 = cx + Math.cos(angle) * (baseR + amp);
+        const y2 = cy + Math.sin(angle) * (baseR + amp);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      wavePhase += 0.06;
+      requestAnimationFrame(drawWaveform);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function initUI() {
+      renderAssistantTheme();
+      navigateTo(state.activeTab || 'tasks');
+      renderTasks();
+      renderChat();
+      selectBuildTarget(state.buildTarget || 'maya');
+      renderIntegrations();
+      selectMemoryTab(state.memoryTab || 'maya');
+      renderApiKeys();
+      document.getElementById('wakeUltronToggle').checked = state.wake.ultron;
+      document.getElementById('wakeMayaToggle').checked = state.wake.maya;
+      populateVoices();
+      if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.onload = () => {
+      initUI();
+      drawWaveform();
+    };
+  </script>
+</body>
+</html>

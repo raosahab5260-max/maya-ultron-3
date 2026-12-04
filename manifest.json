@@ -1,0 +1,22 @@
+{
+  "name": "MAYA & ULTRON 3.0 — Personal AI Command Center",
+  "short_name": "Maya & Ultron",
+  "description": "Dual-personality JARVIS-inspired Personal AI Assistant with Maya & Ultron.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040814",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%23040814'/><circle cx='96' cy='96' r='64' fill='none' stroke='%2306b6d4' stroke-width='8'/><circle cx='96' cy='96' r='36' fill='none' stroke='%23a855f7' stroke-width='6'/><circle cx='96' cy='96' r='14' fill='%2322d3ee'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%23040814'/><circle cx='256' cy='256' r='170' fill='none' stroke='%2306b6d4' stroke-width='18'/><circle cx='256' cy='256' r='96' fill='none' stroke='%23a855f7' stroke-width='14'/><circle cx='256' cy='256' r='36' fill='%2322d3ee'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
