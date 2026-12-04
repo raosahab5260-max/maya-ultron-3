@@ -20,6 +20,14 @@ jobs:
       - name: Accept Android Licenses
         run: yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
       - run: npm install
+      - name: Ensure frontend folder exists
+        run: |
+          if [ ! -d "frontend" ]; then
+            mkdir -p frontend
+            [ -f "index.html" ] && cp index.html frontend/
+            [ -f "manifest.json" ] && cp manifest.json frontend/
+            [ -f "sw.js" ] && cp sw.js frontend/
+          fi
       - run: |
           if [ ! -d "android" ]; then
             npx cap add android
