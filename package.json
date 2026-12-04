@@ -8,7 +8,7 @@
     "cap:copy": "npx cap copy android"
   },
   "dependencies": {
-    "@capacitor-community/text-to-speech": "^6.0.0",
+    "@capacitor-community/text-to-speech": "6.0.0",
     "@capacitor/android": "^6.1.2",
     "@capacitor/core": "^6.1.2"
   },
