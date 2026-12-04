@@ -429,7 +429,7 @@
                 </div>
                 <div>
                   <label class="text-[11px] text-pink-300">ElevenLabs Voice ID (Copy-Paste)</label>
-                  <input id="mayaElevenIdInput" type="text" placeholder="e.g. EXAVITQu4vr4xnSDxMaL" onchange="saveVoicePref('maya')" class="w-full mt-1 bg-slate-900 border border-pink-500/30 rounded-lg px-2 py-1.5 text-xs text-slate-100" />
+                  <input id="mayaElevenIdInput" type="text" placeholder="Paste Maya ElevenLabs Voice ID" oninput="saveVoicePref('maya')" class="w-full mt-1 bg-slate-900 border border-pink-500/30 rounded-lg px-2 py-1.5 text-xs text-slate-100" />
                 </div>
               </div>
               <div class="bg-slate-950/70 border border-cyan-500/30 rounded-xl p-3 space-y-2.5">
@@ -448,7 +448,7 @@
                 </div>
                 <div>
                   <label class="text-[11px] text-cyan-300">ElevenLabs Voice ID (Copy-Paste)</label>
-                  <input id="ultronElevenIdInput" type="text" placeholder="e.g. ErXwobaYiN019PkySvjV" onchange="saveVoicePref('ultron')" class="w-full mt-1 bg-slate-900 border border-cyan-500/30 rounded-lg px-2 py-1.5 text-xs text-slate-100" />
+                  <input id="ultronElevenIdInput" type="text" placeholder="Paste Ultron ElevenLabs Voice ID" oninput="saveVoicePref('ultron')" class="w-full mt-1 bg-slate-900 border border-cyan-500/30 rounded-lg px-2 py-1.5 text-xs text-slate-100" />
                 </div>
               </div>
             </div>
@@ -976,7 +976,7 @@
       document.getElementById(`${who}SpeedVal`).textContent = `${state.assistants[who].voice.rate.toFixed(2)}x`;
       document.getElementById(`${who}PitchVal`).textContent = state.assistants[who].voice.pitch.toFixed(2);
       saveState();
-      showToast(`${who.toUpperCase()} voice settings saved`);
+      
     }
     function toggleAutoSpeak() {
       if (!media && text && tryOpenPhoneApp(text)) return;
@@ -1011,24 +1011,40 @@
       const pitch = p.pitch || (who === 'maya' ? 1.2 : 0.8);
 
       // 1. ElevenLabs Pro Voice (if API key configured)
-      const elevenKey = state.apiKeys.elevenlabs;
+      const elevenKey = (state.apiKeys.elevenlabs || '').trim();
       if (elevenKey) {
         try {
-          const voiceId = p.elevenVoiceId || (who === 'maya' ? 'EXAVITQu4vr4xnSDxMaL' : 'ErXwobaYiN019PkySvjV');
-          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
-            method: 'POST', headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: cleanText.slice(0, 1000), model_id: 'eleven_multilingual_v2' })
+          const liveInputId = document.getElementById(`${who}ElevenIdInput`)?.value.trim();
+          const voiceId = (liveInputId || p.elevenVoiceId || (who === 'maya' ? 'EXAVITQu4vr4xnSDxMaL' : 'ErXwobaYiN019PkySvjV')).trim();
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+            method: 'POST',
+            headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
+            body: JSON.stringify({
+              text: cleanText.slice(0, 1000),
+              model_id: 'eleven_multilingual_v2',
+              voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+            })
           });
           if (res.ok) {
+            const blob = await res.blob();
+            const audioUrl = URL.createObjectURL(blob);
             isSpeakingNow = true;
-            const audio = new Audio(URL.createObjectURL(await res.blob()));
-            audio.onended = () => { isSpeakingNow = false; if (handsFreeMode) setTimeout(startListeningOnce, 350); };
+            const audio = new Audio(audioUrl);
+            audio.onended = () => {
+              URL.revokeObjectURL(audioUrl);
+              isSpeakingNow = false;
+              if (handsFreeMode) setTimeout(startListeningOnce, 350);
+            };
+            audio.onerror = () => { isSpeakingNow = false; showToast('Audio playback error'); };
             await audio.play();
             return;
           } else {
-            showToast('ElevenLabs error — switching to Android TTS');
+            const errTxt = await res.text();
+            showToast(`ElevenLabs (${res.status}): ${errTxt.slice(0, 90)}`);
           }
-        } catch (e) {}
+        } catch (e) {
+          showToast(`ElevenLabs error: ${e.message}`);
+        }
       }
 
       // 2. Native Android Capacitor TextToSpeech Plugin (100% reliable inside APK)
