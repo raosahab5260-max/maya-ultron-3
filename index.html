@@ -61,40 +61,80 @@
       50% { box-shadow: 0 0 30px rgba(34, 211, 238, 0.7); }
     }
     .talk-pill-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
-    /* Auto-activate full JARVIS 12-col desktop HUD on phone landscape or when Rotate HUD button is toggled */
-    @media (orientation: landscape) and (min-width: 600px) {
-      #leftSidebar { position: static !important; transform: translateX(0) !important; width: 185px !important; flex-shrink: 0; }
-      .jarvis-row-1 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
-      .jarvis-col-3 { grid-column: span 3 / span 3 !important; }
-      .jarvis-col-6 { grid-column: span 6 / span 6 !important; }
-      .jarvis-row-2 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
-      .jarvis-col-4 { grid-column: span 4 / span 4 !important; }
-      .jarvis-col-2 { grid-column: span 2 / span 2 !important; }
-      .jarvis-row-3 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
-      .jarvis-col-5 { grid-column: span 5 / span 5 !important; }
-      .hud-clock-box { display: block !important; }
+    /* Exact 1280x720 JARVIS Command Center HUD Layout when rotated or Landscape Mode is ON */
+    html.jarvis-hud-active {
+      background: #000000;
+      overflow: hidden;
     }
-    body.force-jarvis-hud #leftSidebar { position: static !important; transform: translateX(0) !important; width: 185px !important; flex-shrink: 0; }
-    body.force-jarvis-hud .jarvis-row-1,
-    body.force-jarvis-hud .jarvis-row-2,
-    body.force-jarvis-hud .jarvis-row-3 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
-    body.force-jarvis-hud .jarvis-col-3 { grid-column: span 3 / span 3 !important; }
-    body.force-jarvis-hud .jarvis-col-6 { grid-column: span 6 / span 6 !important; }
-    body.force-jarvis-hud .jarvis-col-4 { grid-column: span 4 / span 4 !important; }
-    body.force-jarvis-hud .jarvis-col-2 { grid-column: span 2 / span 2 !important; }
-    body.force-jarvis-hud .jarvis-col-5 { grid-column: span 5 / span 5 !important; }
+    body.force-jarvis-hud {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 1280px !important;
+      height: 720px !important;
+      min-height: 720px !important;
+      max-height: 720px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      transform-origin: center center !important;
+    }
+    body.force-jarvis-hud .jarvis-row-1 .p-2\.5 { padding: 6px 8px !important; }
+    body.force-jarvis-hud .jarvis-row-2 .p-2\.5 { padding: 6px 8px !important; }
+    body.force-jarvis-hud .jarvis-row-3 .p-2\.5 { padding: 6px 8px !important; }
+    body.force-jarvis-hud main {
+      padding: 10px 14px 48px 14px !important;
+      min-width: 0 !important;
+    }
+    body.force-jarvis-hud #sec-dashboard {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+    body.force-jarvis-hud #leftSidebar {
+      position: static !important;
+      transform: translateX(0) !important;
+      width: 210px !important;
+      flex-shrink: 0 !important;
+      padding: 8px !important;
+    }
+    body.force-jarvis-hud .jarvis-row-1 {
+      display: grid !important;
+      grid-template-columns: 260px minmax(0, 1fr) 260px !important;
+      gap: 10px !important;
+    }
+    body.force-jarvis-hud .jarvis-row-2 {
+      display: grid !important;
+      grid-template-columns: 5fr 4fr 3fr !important;
+      gap: 10px !important;
+    }
+    body.force-jarvis-hud .jarvis-row-3 {
+      display: grid !important;
+      grid-template-columns: 4fr 3fr 5fr !important;
+      gap: 10px !important;
+    }
+    body.force-jarvis-hud .jarvis-row-1 > *,
+    body.force-jarvis-hud .jarvis-row-2 > *,
+    body.force-jarvis-hud .jarvis-row-3 > * {
+      grid-column: auto !important;
+      min-width: 0 !important;
+      padding: 10px !important;
+    }
+    body.force-jarvis-hud #dashboardHero {
+      min-height: 195px !important;
+      height: 205px !important;
+    }
+    body.force-jarvis-hud #globeCanvas {
+      height: 165px !important;
+      max-width: 260px !important;
+    }
+    body.force-jarvis-hud #dashActivityFeed {
+      max-height: 145px !important;
+    }
     body.force-jarvis-hud .hud-clock-box { display: block !important; }
-    body.css-rotated-90 {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 100vh !important;
-      height: 100vw !important;
-      min-height: 0 !important;
-      transform: translate(-50%, -50%) rotate(90deg);
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
+    body.force-jarvis-hud #hdrAiStatusText,
+    body.force-jarvis-hud #hdrProfileName { display: inline !important; }
+    body.force-jarvis-hud footer { bottom: 6px !important; }
   </style>
 </head>
 <body class="hud-grid-bg flex flex-col min-h-screen">
@@ -703,13 +743,37 @@
   </div>
 
   <!-- BOTTOM FLOATING JARVIS TALK DOCK -->
-  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40">
-    <button onclick="toggleVoiceListening()" id="floatingTalkBtn" class="talk-pill-glow hud-panel rounded-full px-6 py-2.5 border border-cyan-400/70 flex items-center gap-3 hover:scale-105 transition">
+  <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2">
+    <button onclick="toggleVoiceListening()" id="floatingTalkBtn" class="talk-pill-glow hud-panel rounded-full px-5 py-2.5 border border-cyan-400/70 flex items-center gap-2.5 hover:scale-105 transition">
       <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
       <span id="floatingTalkLabel" class="font-hud text-xs font-bold tracking-widest text-cyan-200">TALK TO MAYA</span>
       <i data-lucide="mic" class="w-4 h-4 text-cyan-300"></i>
     </button>
+    <button onclick="openLiveOverlay()" class="hud-panel rounded-full px-3.5 py-2.5 border border-purple-400/60 flex items-center gap-1.5 text-xs font-hud font-bold text-purple-200 hover:scale-105 transition" title="Gemini Live Style Mode">
+      <i data-lucide="radio" class="w-3.5 h-3.5 text-purple-300"></i> LIVE
+    </button>
   </footer>
+
+  <!-- GEMINI LIVE STYLE FULL-FOCUS ORB OVERLAY -->
+  <div id="liveOrbOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-between bg-black/95 backdrop-blur-xl p-6">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="liveOverlayTitle" class="font-hud text-sm font-bold text-cyan-300 tracking-widest">MAYA LIVE</span>
+      </div>
+      <button onclick="closeLiveOverlay()" class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs text-slate-300">Exit Live</button>
+    </div>
+    <div class="flex flex-col items-center gap-5 text-center">
+      <button onclick="toggleLiveHandsFree()" id="liveOrbBtn" class="w-44 h-44 rounded-full bg-gradient-to-br from-cyan-500/25 via-blue-600/20 to-purple-600/30 border-2 border-cyan-400/70 shadow-[0_0_60px_rgba(0,240,255,0.35)] flex flex-col items-center justify-center gap-2 transition hover:scale-105">
+        <i data-lucide="mic" class="w-10 h-10 text-cyan-200"></i>
+        <span id="liveOrbStateText" class="font-hud text-xs text-cyan-200 tracking-wider">LISTENING...</span>
+      </button>
+      <div id="liveTranscriptPreview" class="text-sm text-slate-200 max-w-sm min-h-[48px]">Boliye Boss... main sun rahi hoon</div>
+    </div>
+    <div class="text-[11px] text-slate-400 text-center max-w-sm">
+      Try: "YouTube par Arijit Singh search karo" • "Spotify par Kesariya chalao" • "WhatsApp par message bhejo Hello"
+    </div>
+  </div>
 
   <!-- MODAL & TOAST -->
   <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -821,35 +885,51 @@
     }
 
     let isLandscapeHud = false;
-    async function toggleLandscapeHud() {
+    function applyJarvisHudTransform() {
+      if (!isLandscapeHud) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const portrait = vh > vw;
+      document.documentElement.classList.add('jarvis-hud-active');
+      document.body.classList.add('force-jarvis-hud');
+      if (portrait) {
+        const scale = Math.min(vh / 1280, vw / 720);
+        document.body.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${scale})`;
+      } else {
+        const scale = Math.min(vw / 1280, vh / 720);
+        document.body.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      }
+    }
+    function exitJarvisHud() {
+      isLandscapeHud = false;
+      document.documentElement.classList.remove('jarvis-hud-active');
+      document.body.classList.remove('force-jarvis-hud');
+      document.body.style.transform = '';
+    }
+    function toggleLandscapeHud() {
       isLandscapeHud = !isLandscapeHud;
       if (isLandscapeHud) {
         navigateTo('dashboard');
-        document.body.classList.add('force-jarvis-hud');
-        let locked = false;
-        try {
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock('landscape');
-            locked = true;
-          }
-        } catch (e) {}
-        if (!locked && window.innerWidth < window.innerHeight) {
-          document.body.classList.add('css-rotated-90');
-        }
-        showToast('JARVIS Landscape HUD ON');
+        applyJarvisHudTransform();
+        showToast('JARVIS HUD Mode ON');
       } else {
-        document.body.classList.remove('force-jarvis-hud', 'css-rotated-90');
-        try {
-          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-        } catch (e) {}
-        showToast('Normal Portrait Mode');
+        exitJarvisHud();
+        showToast('Normal Mobile Mode');
       }
     }
-    window.addEventListener('orientationchange', () => {
-      if (window.innerWidth > window.innerHeight) {
-        document.body.classList.remove('css-rotated-90');
+    function syncAutoOrientation() {
+      const isPhoneLandscape = window.innerWidth > window.innerHeight && window.innerWidth < 1100;
+      if (isPhoneLandscape) {
+        isLandscapeHud = true;
+        applyJarvisHudTransform();
+      } else if (!isLandscapeHud) {
+        exitJarvisHud();
+      } else {
+        applyJarvisHudTransform();
       }
-    });
+    }
+    window.addEventListener('resize', syncAutoOrientation);
+    window.addEventListener('orientationchange', () => setTimeout(syncAutoOrientation, 150));
     function toggleSidebar() {
       const sb = document.getElementById('leftSidebar');
       sb.classList.toggle('-translate-x-full');
@@ -1249,7 +1329,7 @@
         recognition.onresult = (ev) => {
           const t = Array.from(ev.results).map(r => r[0].transcript).join('').trim();
           if (!t) return;
-          document.getElementById('sttTranscriptBox').textContent = t;
+          document.getElementById('sttTranscriptBox').textContent = t; const lp = document.getElementById('liveTranscriptPreview'); if (lp) lp.textContent = t;
           if (ev.results[0].isFinal) runVoiceCommand(t);
         };
         recognition.start();
@@ -1273,7 +1353,7 @@
       document.getElementById('voicePageMicLabel').textContent = handsFreeMode ? 'Stop Hands-Free' : 'Start Hands-Free';
       document.getElementById('sideVoiceState').textContent = handsFreeMode ? (isListening ? 'LISTENING' : 'HANDS-FREE') : 'READY';
       const dockLbl = document.getElementById('floatingTalkLabel');
-      if (dockLbl) dockLbl.textContent = handsFreeMode ? (isListening ? `LISTENING (${state.assistants[state.activeAssistant].name})` : 'HANDS-FREE ON') : `TALK TO ${state.assistants[state.activeAssistant].name}`;
+      if (dockLbl) dockLbl.textContent = handsFreeMode ? (isListening ? `LISTENING (${state.assistants[state.activeAssistant].name})` : 'HANDS-FREE ON') : `TALK TO ${state.assistants[state.activeAssistant].name}`; const lot = document.getElementById('liveOrbStateText'); if (lot) lot.textContent = isListening ? 'LISTENING...' : (isSpeakingNow ? 'SPEAKING...' : 'TAP OR SPEAK');
     }
     function triggerWakeGreeting(who) {
       switchAssistant(who);
@@ -1330,12 +1410,83 @@
       }, 650);
       return true;
     }
+    function openLiveOverlay() {
+      const ov = document.getElementById('liveOrbOverlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      document.getElementById('liveOverlayTitle').textContent = `${state.assistants[state.activeAssistant].name} LIVE`;
+      handsFreeMode = true;
+      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+      startListeningOnce();
+    }
+    function closeLiveOverlay() {
+      const ov = document.getElementById('liveOrbOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+      handsFreeMode = false;
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      isListening = false;
+      updateListeningUI();
+    }
+    function toggleLiveHandsFree() {
+      handsFreeMode = !handsFreeMode;
+      if (handsFreeMode) startListeningOnce();
+      else if (recognition) { try { recognition.stop(); } catch (e) {} }
+      updateListeningUI();
+    }
+    function trySmartActionCommand(cmd) {
+      const lower = cmd.toLowerCase();
+      const who = lower.includes('ultron') ? 'ultron' : (lower.includes('maya') ? 'maya' : state.activeAssistant);
+
+      // 1. YouTube Search: "YouTube par X search karo"
+      if (lower.includes('youtube') && (lower.includes('search') || lower.includes('chalao') || lower.includes('play') || lower.includes('dikhao'))) {
+        let q = cmd.replace(/.*youtube\s*(par|pe|me|on)?/i, '').replace(/(search|karo|kholo|chalao|play|dikhao|please)/gi, '').trim();
+        if (q.length > 1) {
+          switchAssistant(who);
+          const reply = who === 'maya' ? `Yes Boss, YouTube par "${q}" search kar rahi hoon! 🥰` : `Affirmative Boss, searching YouTube for "${q}".`;
+          state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
+          state.chats[who].push({ role: 'assistant', content: reply, ts: new Date().toLocaleTimeString() });
+          saveState(); renderChat(); speakText(reply, who);
+          setTimeout(() => { try { window.location.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`; } catch (e) {} }, 700);
+          return true;
+        }
+      }
+
+      // 2. Spotify Song Search/Play: "Spotify par X play/chalao"
+      if (lower.includes('spotify') && (lower.includes('play') || lower.includes('chalao') || lower.includes('sunao') || lower.includes('search') || lower.includes('song'))) {
+        let q = cmd.replace(/.*spotify\s*(par|pe|me|on)?/i, '').replace(/(play|chalao|sunao|search|karo|song|gaana)/gi, '').trim();
+        if (q.length > 1) {
+          switchAssistant(who);
+          const reply = who === 'maya' ? `Yes Boss, Spotify par "${q}" chala rahi hoon! 🥰` : `Opening Spotify for "${q}", Boss.`;
+          state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
+          state.chats[who].push({ role: 'assistant', content: reply, ts: new Date().toLocaleTimeString() });
+          saveState(); renderChat(); speakText(reply, who);
+          setTimeout(() => { try { window.location.href = `spotify:search:${encodeURIComponent(q)}`; } catch (e) {} }, 700);
+          return true;
+        }
+      }
+
+      // 3. WhatsApp Message Draft (asks explicit permission before opening WhatsApp)
+      if (lower.includes('whatsapp') && (lower.includes('message') || lower.includes('bhejo') || lower.includes('send') || lower.includes('likho'))) {
+        let msgText = cmd.replace(/.*(message|bhejo|send|likho)\s*(karo|kardo|ki)?/i, '').trim() || cmd;
+        switchAssistant(who);
+        const ask = `Boss, kya main WhatsApp par ye message bhejne ke liye chat khol doon: "${msgText}"?`;
+        state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
+        state.chats[who].push({ role: 'assistant', content: ask, ts: new Date().toLocaleTimeString() });
+        saveState(); renderChat(); speakText(ask, who);
+        openConfirmModal('WhatsApp Permission', `Confirm to open WhatsApp with pre-filled message: "${msgText}"`, () => {
+          try { window.location.href = `whatsapp://send?text=${encodeURIComponent(msgText)}`; } catch (e) {}
+        });
+        return true;
+      }
+      return false;
+    }
     function tryOpenPhoneApp(cmd) {
+      if (trySmartActionCommand(cmd)) return true;
       const lower = cmd.toLowerCase();
       const openWords = ['kholo', 'khol', 'open', 'chalu', 'launch', 'start'];
       if (!openWords.some(w => lower.includes(w))) return false;
       const who = lower.includes('ultron') ? 'ultron' : (lower.includes('maya') ? 'maya' : state.activeAssistant);
-      // If user says "WhatsApp band karke YouTube kholo", pick the app closest to the open keyword (last mentioned app)
       let bestMatch = null;
       let bestIdx = -1;
       (state.phoneApps || []).forEach(a => {
