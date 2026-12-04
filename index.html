@@ -61,6 +61,40 @@
       50% { box-shadow: 0 0 30px rgba(34, 211, 238, 0.7); }
     }
     .talk-pill-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+    /* Auto-activate full JARVIS 12-col desktop HUD on phone landscape or when Rotate HUD button is toggled */
+    @media (orientation: landscape) and (min-width: 600px) {
+      #leftSidebar { position: static !important; transform: translateX(0) !important; width: 185px !important; flex-shrink: 0; }
+      .jarvis-row-1 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+      .jarvis-col-3 { grid-column: span 3 / span 3 !important; }
+      .jarvis-col-6 { grid-column: span 6 / span 6 !important; }
+      .jarvis-row-2 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+      .jarvis-col-4 { grid-column: span 4 / span 4 !important; }
+      .jarvis-col-2 { grid-column: span 2 / span 2 !important; }
+      .jarvis-row-3 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+      .jarvis-col-5 { grid-column: span 5 / span 5 !important; }
+      .hud-clock-box { display: block !important; }
+    }
+    body.force-jarvis-hud #leftSidebar { position: static !important; transform: translateX(0) !important; width: 185px !important; flex-shrink: 0; }
+    body.force-jarvis-hud .jarvis-row-1,
+    body.force-jarvis-hud .jarvis-row-2,
+    body.force-jarvis-hud .jarvis-row-3 { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+    body.force-jarvis-hud .jarvis-col-3 { grid-column: span 3 / span 3 !important; }
+    body.force-jarvis-hud .jarvis-col-6 { grid-column: span 6 / span 6 !important; }
+    body.force-jarvis-hud .jarvis-col-4 { grid-column: span 4 / span 4 !important; }
+    body.force-jarvis-hud .jarvis-col-2 { grid-column: span 2 / span 2 !important; }
+    body.force-jarvis-hud .jarvis-col-5 { grid-column: span 5 / span 5 !important; }
+    body.force-jarvis-hud .hud-clock-box { display: block !important; }
+    body.css-rotated-90 {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100vh !important;
+      height: 100vw !important;
+      min-height: 0 !important;
+      transform: translate(-50%, -50%) rotate(90deg);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
   </style>
 </head>
 <body class="hud-grid-bg flex flex-col min-h-screen">
@@ -84,7 +118,7 @@
       </div>
 
       <!-- Live Digital Clock -->
-      <div class="text-center hidden md:block">
+      <div class="text-center hidden md:block hud-clock-box">
         <div id="hudDateText" class="text-[10px] text-cyan-400/80 tracking-widest uppercase">LOADING DATE</div>
         <div id="hudClockText" class="font-hud text-sm font-bold text-cyan-200 tracking-widest">00:00:00</div>
       </div>
@@ -97,6 +131,14 @@
         </div>
         <button onclick="navigateTo('brain')" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-cyan-300" title="Neural Chat">
           <i data-lucide="message-square" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleLandscapeHud()" id="hdrRotateBtn" class="p-1.5 rounded-lg border border-cyan-500/30 hover:border-cyan-400 text-cyan-300" title="Rotate / JARVIS Landscape Mode">
+          <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openProfileModal()" id="hdrProfileBtn" class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-purple-500/35 hover:border-purple-400 text-xs text-purple-200" title="My Profile">
+          <img id="hdrAvatarImg" src="" class="hidden w-5 h-5 rounded-full object-cover border border-cyan-400" />
+          <i id="hdrAvatarIcon" data-lucide="user" class="w-3.5 h-3.5 text-purple-300"></i>
+          <span id="hdrProfileName" class="hidden sm:inline font-semibold">Ansh</span>
         </button>
         <button onclick="openSettingsModal()" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-cyan-300" title="Master Settings">
           <i data-lucide="settings" class="w-4 h-4"></i>
@@ -173,9 +215,9 @@
       <!-- ================= 0. COMMAND CENTER DASHBOARD ================= -->
       <section id="sec-dashboard" class="section-panel space-y-3.5">
         <!-- Top Row: AI Core Overview + 3D Holographic Sphere + Live Feed -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 jarvis-row-1">
           <!-- AI Core Overview -->
-          <div class="xl:col-span-3 hud-panel rounded-2xl p-3.5 space-y-2.5">
+          <div class="xl:col-span-3 jarvis-col-3 hud-panel rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2">
               <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">AI CORE OVERVIEW</span>
               <span class="text-[10px] text-emerald-400">ONLINE</span>
@@ -213,7 +255,7 @@
           </div>
 
           <!-- Center 3D Holographic AI Sphere -->
-          <div id="dashboardHero" class="xl:col-span-6 hud-panel rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[270px]">
+          <div id="dashboardHero" class="xl:col-span-6 jarvis-col-6 hud-panel rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[270px]">
             <canvas id="globeCanvas" onclick="toggleVoiceListening()" width="320" height="240" class="w-full max-w-[320px] h-[220px] cursor-pointer" title="Tap once for Hands-Free Voice Mode"></canvas>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <div id="activeCoreTitle" class="font-hud text-2xl md:text-3xl font-extrabold tracking-[0.2em] text-cyan-200 drop-shadow-[0_0_16px_rgba(34,211,238,0.8)]">MAYA</div>
@@ -234,7 +276,7 @@
           </div>
 
           <!-- Live Activity Feed -->
-          <div class="xl:col-span-3 hud-panel rounded-2xl p-3.5 space-y-2.5 flex flex-col">
+          <div class="xl:col-span-3 jarvis-col-3 hud-panel rounded-2xl p-3.5 space-y-2.5 flex flex-col">
             <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2">
               <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">LIVE ACTIVITY FEED</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">LIVE</span>
@@ -244,9 +286,9 @@
         </div>
 
         <!-- Middle Row: Active Modules + Mission Timeline + Quick Commands -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 jarvis-row-2">
           <!-- Active Modules -->
-          <div class="lg:col-span-6 hud-panel rounded-2xl p-3.5 space-y-2.5">
+          <div class="lg:col-span-6 jarvis-col-6 hud-panel rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">ACTIVE MODULES</span>
               <span class="text-[10px] text-slate-400">8 Subsystems</span>
@@ -280,7 +322,7 @@
           </div>
 
           <!-- Mission Timeline -->
-          <div class="lg:col-span-4 hud-panel rounded-2xl p-3.5 space-y-2.5">
+          <div class="lg:col-span-4 jarvis-col-4 hud-panel rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">MISSION TIMELINE</span>
               <button onclick="navigateTo('tasks')" class="text-[10px] text-cyan-400 hover:underline">View All</button>
@@ -289,7 +331,7 @@
           </div>
 
           <!-- Quick Commands -->
-          <div class="lg:col-span-2 hud-panel rounded-2xl p-3.5 space-y-2">
+          <div class="lg:col-span-2 jarvis-col-2 hud-panel rounded-2xl p-3.5 space-y-2">
             <span class="font-hud text-xs font-bold tracking-wider text-cyan-300 block">QUICK COMMANDS</span>
             <button onclick="navigateTo('tasks')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">+ New Task</button>
             <button onclick="navigateTo('brain')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">Start Neural Chat</button>
@@ -299,9 +341,9 @@
         </div>
 
         <!-- Bottom Row: System Rings + Memory Graph + LLM Status -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 jarvis-row-3">
           <!-- System Monitor Rings -->
-          <div class="lg:col-span-4 hud-panel rounded-2xl p-3.5 space-y-2">
+          <div class="lg:col-span-4 jarvis-col-4 hud-panel rounded-2xl p-3.5 space-y-2">
             <span class="font-hud text-xs font-bold tracking-wider text-cyan-300 block">SYSTEM MONITOR</span>
             <div class="grid grid-cols-3 gap-2 text-center pt-1">
               <div class="bg-slate-950/70 border border-cyan-500/20 rounded-xl p-2.5">
@@ -320,7 +362,7 @@
           </div>
 
           <!-- Memory Graph -->
-          <div class="lg:col-span-3 hud-panel rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="lg:col-span-3 jarvis-col-3 hud-panel rounded-2xl p-3.5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="font-hud text-xs font-bold tracking-wider text-purple-300">MEMORY NETWORK</span>
               <button onclick="navigateTo('memory')" class="text-[10px] text-purple-300 hover:underline">Open</button>
@@ -329,7 +371,7 @@
           </div>
 
           <!-- LLM & API Status -->
-          <div class="lg:col-span-5 hud-panel rounded-2xl p-3.5 space-y-2">
+          <div class="lg:col-span-5 jarvis-col-5 hud-panel rounded-2xl p-3.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">LLM &amp; API STATUS</span>
               <button onclick="navigateTo('deploy')" class="text-[10px] text-cyan-400 hover:underline">Manage Keys</button>
@@ -475,6 +517,10 @@
               <button onclick="testAiConnection()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200">Test AI</button>
               <button onclick="clearCurrentChat()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300">Clear</button>
             </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/70 border border-purple-500/25 rounded-xl p-2 text-[11px]">
+            <span class="text-slate-400 font-semibold mr-1">Mood / Feeling:</span>
+            <div id="moodPillsBox" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div id="brainNoKeyBanner" class="bg-amber-500/10 border border-amber-400/40 rounded-xl p-3 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
             <span><strong>AI Brain Status: NOT CONNECTED.</strong> Add your free Google Gemini API key in Section 8 (Deploy) to enable live AI responses.</span>
@@ -686,7 +732,8 @@
       buildTarget: 'maya',
       memoryTab: 'maya',
       taskFilter: 'all',
-      userProfile: { name: 'Ansh', notifications: true },
+      userProfile: { name: 'Ansh', title: 'Boss', city: '', bio: '', likes: '', dislikes: '', photo: '', notifications: true },
+      moods: { maya: 'Happy / Caring', ultron: 'Work / Tactical' },
       assistants: {
         maya: {
           name: 'MAYA', provider: 'gemini', model: 'gemini-3.5-flash-lite', language: 'hinglish', memoryEnabled: true,
@@ -754,6 +801,8 @@
         if (parsed.assistants?.ultron?.model === 'gemini-2.5-flash') parsed.assistants.ultron.model = 'gemini-3.5-flash-lite';
         if (parsed.userProfile?.name === 'Commander') parsed.userProfile.name = 'Ansh';
         if (!parsed.phoneApps) parsed.phoneApps = JSON.parse(JSON.stringify(defaultState.phoneApps));
+        if (!parsed.moods) parsed.moods = { maya: 'Happy / Caring', ultron: 'Work / Tactical' };
+        parsed.userProfile = { ...defaultState.userProfile, ...(parsed.userProfile || {}) };
         return parsed;
       } catch (e) { return JSON.parse(JSON.stringify(defaultState)); }
     }
@@ -771,6 +820,36 @@
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
     }
 
+    let isLandscapeHud = false;
+    async function toggleLandscapeHud() {
+      isLandscapeHud = !isLandscapeHud;
+      if (isLandscapeHud) {
+        navigateTo('dashboard');
+        document.body.classList.add('force-jarvis-hud');
+        let locked = false;
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape');
+            locked = true;
+          }
+        } catch (e) {}
+        if (!locked && window.innerWidth < window.innerHeight) {
+          document.body.classList.add('css-rotated-90');
+        }
+        showToast('JARVIS Landscape HUD ON');
+      } else {
+        document.body.classList.remove('force-jarvis-hud', 'css-rotated-90');
+        try {
+          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        } catch (e) {}
+        showToast('Normal Portrait Mode');
+      }
+    }
+    window.addEventListener('orientationchange', () => {
+      if (window.innerWidth > window.innerHeight) {
+        document.body.classList.remove('css-rotated-90');
+      }
+    });
     function toggleSidebar() {
       const sb = document.getElementById('leftSidebar');
       sb.classList.toggle('-translate-x-full');
@@ -797,7 +876,7 @@
       document.getElementById('floatingTalkLabel').textContent = `TALK TO ${state.assistants[state.activeAssistant].name}`;
       document.getElementById('brainChatHeader').textContent = `${state.assistants[state.activeAssistant].name} NEURAL CHAT`;
       renderNavTabs();
-      updateTtsButtonUI();
+      updateTtsButtonUI(); renderMoodPills();
       updateDashboardStats();
     }
 
@@ -1022,7 +1101,7 @@
       const who = state.activeAssistant;
       state.assistants[who].tools.autoSpeak = !state.assistants[who].tools.autoSpeak;
       saveState();
-      updateTtsButtonUI();
+      updateTtsButtonUI(); renderMoodPills();
       showToast(`${state.assistants[who].name} Voice Reply: ${state.assistants[who].tools.autoSpeak ? 'ON' : 'OFF'}`);
     }
     function updateTtsButtonUI() {
@@ -1139,7 +1218,7 @@
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         isListening = false;
         isSpeakingNow = false;
-        updateListeningUI();
+        updateListeningUI(); updateHeaderProfile();
         showToast('Hands-Free Voice Paused');
       }
     }
@@ -1151,17 +1230,17 @@
         recognition = new SR();
         recognition.lang = document.getElementById('sttLangSelect').value || 'en-IN';
         recognition.interimResults = false;
-        recognition.onstart = () => { isListening = true; updateListeningUI(); };
+        recognition.onstart = () => { isListening = true; updateListeningUI(); updateHeaderProfile(); };
         recognition.onend = () => {
           isListening = false;
-          updateListeningUI();
+          updateListeningUI(); updateHeaderProfile();
           if (handsFreeMode && !isSpeakingNow) {
             setTimeout(startListeningOnce, 450);
           }
         };
         recognition.onerror = (err) => {
           isListening = false;
-          updateListeningUI();
+          updateListeningUI(); updateHeaderProfile();
           if (err.error === 'not-allowed' || err.error === 'service-not-allowed') {
             handsFreeMode = false;
             showToast('Microphone permission denied.');
@@ -1181,7 +1260,7 @@
       if (isListening && recognition) {
         try { recognition.stop(); } catch (e) {}
         isListening = false;
-        updateListeningUI();
+        updateListeningUI(); updateHeaderProfile();
         return;
       }
       if ('speechSynthesis' in window) {
@@ -1256,10 +1335,18 @@
       const openWords = ['kholo', 'khol', 'open', 'chalu', 'launch', 'start'];
       if (!openWords.some(w => lower.includes(w))) return false;
       const who = lower.includes('ultron') ? 'ultron' : (lower.includes('maya') ? 'maya' : state.activeAssistant);
-      const matched = (state.phoneApps || []).find(a => a.aliases.some(al => lower.includes(al)));
-      if (!matched) return false;
+      // If user says "WhatsApp band karke YouTube kholo", pick the app closest to the open keyword (last mentioned app)
+      let bestMatch = null;
+      let bestIdx = -1;
+      (state.phoneApps || []).forEach(a => {
+        a.aliases.forEach(al => {
+          const idx = lower.lastIndexOf(al);
+          if (idx > bestIdx) { bestIdx = idx; bestMatch = a; }
+        });
+      });
+      if (!bestMatch) return false;
       state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
-      return launchAppWithReply(matched.name, who);
+      return launchAppWithReply(bestMatch.name, who);
     }
     function runVoiceCommand(cmd) {
       if (tryOpenPhoneApp(cmd)) return;
@@ -1414,7 +1501,13 @@
       }
       try {
         const mems = cfg.memoryEnabled && cfg.tools.memory ? (state.memories[who] || []).map(m => `- ${m.content}`).join('\n') : '';
-        const sys = `${cfg.systemPrompt}\nUser Name: ${state.userProfile.name || 'Ansh'}. Address them naturally as ${state.userProfile.name || 'Ansh'}, Boss, or Commander.\nYou are a full-capability AI assistant (coding, writing, math, translation, summarizing, photo & video analysis).\nLanguage: ${cfg.language}.\n${mems ? 'Memories:\n' + mems : ''}`;
+        const up = state.userProfile || {};
+        const mood = (state.moods && state.moods[who]) || (who === 'maya' ? 'Happy / Caring' : 'Work / Tactical');
+        const feelingGuide = who === 'maya'
+          ? `Your current human feeling/mood is: ${mood}. Express natural human emotions (love, care, jealousy, emotional, funny, enjoy, anger, or chidchida/irritated) authentically in Hinglish like a real human companion.`
+          : `Your current attitude/mood is: ${mood}. Balance serious work/tech focus, occasional sharp humor/majak, and strict discipline when needed.`;
+        const profileInfo = `User Profile -> Name: ${up.name || 'Ansh'}, Preferred Title: ${up.title || 'Boss'}, City: ${up.city || 'Not set'}, Likes (Pasand): ${up.likes || 'Not set'}, Dislikes (Napasand): ${up.dislikes || 'Not set'}, Bio: ${up.bio || 'Not set'}.`;
+        const sys = `${cfg.systemPrompt}\n${feelingGuide}\n${profileInfo}\nYou are a full-capability AI assistant (coding, writing, math, translation, summarizing, photo & video analysis).\nLanguage: ${cfg.language}.\n${mems ? 'Memories:\n' + mems : ''}`;
         let reply = '';
         if (cfg.provider === 'gemini') {
           const model = cfg.model.startsWith('gemini') ? cfg.model : 'gemini-3.5-flash-lite';
@@ -1569,6 +1662,93 @@
       m.classList.remove('hidden'); m.classList.add('flex');
       document.getElementById('modalConfirmBtn').onclick = () => { closeModal(); onConfirm(); };
     }
+    const MAYA_MOODS = ['Happy / Caring', 'Love', 'Funny / Enjoy', 'Jealous', 'Emotional', 'Gussa / Angry', 'Chidchida'];
+    const ULTRON_MOODS = ['Work / Tactical', 'Strict Mode', 'Funny / Majak', 'Loyal Commander'];
+    function renderMoodPills() {
+      const box = document.getElementById('moodPillsBox');
+      if (!box) return;
+      const who = state.activeAssistant;
+      const list = who === 'maya' ? MAYA_MOODS : ULTRON_MOODS;
+      const cur = (state.moods && state.moods[who]) || list[0];
+      box.innerHTML = list.map(m => {
+        const active = m === cur;
+        const cls = active
+          ? (who === 'maya' ? 'bg-pink-500/30 border-pink-400 text-pink-100' : 'bg-cyan-500/30 border-cyan-400 text-cyan-100')
+          : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white';
+        return `<button type="button" onclick="setMood('${escapeHtml(m)}')" class="px-2 py-0.5 rounded-full border text-[10px] font-medium transition ${cls}">${escapeHtml(m)}</button>`;
+      }).join('');
+    }
+    function setMood(m) {
+      if (!state.moods) state.moods = {};
+      state.moods[state.activeAssistant] = m;
+      saveState();
+      renderMoodPills();
+      showToast(`${state.assistants[state.activeAssistant].name} mood: ${m}`);
+    }
+    function updateHeaderProfile() {
+      const up = state.userProfile || {};
+      const nameEl = document.getElementById('hdrProfileName');
+      const imgEl = document.getElementById('hdrAvatarImg');
+      const iconEl = document.getElementById('hdrAvatarIcon');
+      if (nameEl) nameEl.textContent = up.name || 'Ansh';
+      if (up.photo && imgEl && iconEl) {
+        imgEl.src = up.photo;
+        imgEl.classList.remove('hidden');
+        iconEl.classList.add('hidden');
+      } else if (imgEl && iconEl) {
+        imgEl.classList.add('hidden');
+        iconEl.classList.remove('hidden');
+      }
+    }
+    function handleProfilePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        window._tempProfilePhoto = reader.result;
+        const prev = document.getElementById('profPhotoPreview');
+        if (prev) prev.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function openProfileModal() {
+      const up = state.userProfile || {};
+      window._tempProfilePhoto = up.photo || '';
+      const html = `
+        <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+          <div class="flex items-center gap-3">
+            <img id="profPhotoPreview" src="${up.photo || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2232%22 fill=%22%230f172a%22/><text x=%2232%22 y=%2240%22 text-anchor=%22middle%22 fill=%22%2322d3ee%22 font-size=%2224%22>A</text></svg>'}" class="w-14 h-14 rounded-full object-cover border border-cyan-400" />
+            <div>
+              <input id="profPhotoInput" type="file" accept="image/*" onchange="handleProfilePhoto(event)" class="text-[11px] text-slate-300" />
+              <div class="text-[10px] text-slate-400 mt-0.5">Upload your profile photo</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] text-slate-400">Name</label><input id="profName" type="text" value="${escapeHtml(up.name || 'Ansh')}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="text-[10px] text-slate-400">Call me (Boss/Commander)</label><input id="profTitle" type="text" value="${escapeHtml(up.title || 'Boss')}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+          </div>
+          <div><label class="text-[10px] text-slate-400">City / Location</label><input id="profCity" type="text" value="${escapeHtml(up.city || '')}" placeholder="e.g. Jaipur, Rajasthan" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+          <div><label class="text-[10px] text-slate-400">Pasand (Likes / Favorites)</label><input id="profLikes" type="text" value="${escapeHtml(up.likes || '')}" placeholder="e.g. Gaming, Coding, Chai, Music" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+          <div><label class="text-[10px] text-slate-400">Napasand (Dislikes)</label><input id="profDislikes" type="text" value="${escapeHtml(up.dislikes || '')}" placeholder="e.g. Late replies, waking up early" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+          <div><label class="text-[10px] text-slate-400">About / Bio</label><textarea id="profBio" rows="2" placeholder="Tell Maya & Ultron about yourself..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">${escapeHtml(up.bio || '')}</textarea></div>
+        </div>
+      `;
+      openConfirmModal('My Complete Profile', 'Maya & Ultron will remember your profile:', () => {
+        state.userProfile = {
+          ...state.userProfile,
+          name: document.getElementById('profName').value.trim() || 'Ansh',
+          title: document.getElementById('profTitle').value.trim() || 'Boss',
+          city: document.getElementById('profCity').value.trim(),
+          likes: document.getElementById('profLikes').value.trim(),
+          dislikes: document.getElementById('profDislikes').value.trim(),
+          bio: document.getElementById('profBio').value.trim(),
+          photo: window._tempProfilePhoto || ''
+        };
+        saveState();
+        updateHeaderProfile();
+        showToast('Complete profile saved!');
+      }, html);
+    }
     function openSettingsModal() {
       openConfirmModal('Master Settings', 'Profile & system controls:', () => {
         state.userProfile.name = document.getElementById('setNameInput').value.trim() || 'Commander';
@@ -1648,7 +1828,7 @@
       if (window.lucide) lucide.createIcons();
       updateClock(); setInterval(updateClock, 1000);
       drawHologram();
-      updateListeningUI();
+      updateListeningUI(); updateHeaderProfile();
     };
   </script>
 </body>
