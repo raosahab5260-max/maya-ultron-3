@@ -411,7 +411,11 @@
           </div>
 
           <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-4">
-            <h3 class="font-hud text-sm font-bold text-purple-300">VOICE PERSONALITY PROFILES</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-hud text-sm font-bold text-purple-300">VOICE PERSONALITY PROFILES</h3>
+              <button type="button" onclick="loadElevenLabsVoices()" class="px-3 py-1 rounded-lg bg-purple-500/25 border border-purple-400/50 text-[11px] font-semibold text-purple-200 hover:bg-purple-500/35">Load My ElevenLabs Voices</button>
+            </div>
+            <div id="elevenVoicesListBox" class="hidden bg-slate-950/80 border border-purple-500/30 rounded-xl p-2.5 space-y-2 text-xs"></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-slate-950/70 border border-pink-500/30 rounded-xl p-3 space-y-2.5">
                 <div class="flex items-center justify-between">
@@ -940,6 +944,41 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    async function loadElevenLabsVoices() {
+      const key = (state.apiKeys.elevenlabs || '').trim();
+      if (!key) { showToast('Pehle 8. Deploy me ElevenLabs API Key save karein.'); return; }
+      const box = document.getElementById('elevenVoicesListBox');
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="text-cyan-300">Loading your ElevenLabs voices...</div>';
+      try {
+        const res = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail?.message || `Error ${res.status}`);
+        const voices = data.voices || [];
+        if (!voices.length) { box.innerHTML = '<div class="text-amber-300">No voices found in your account.</div>'; return; }
+        box.innerHTML = '<div class="text-[11px] text-emerald-300 font-semibold">Tap to set voice for Maya or Ultron:</div>' +
+          '<div class="max-h-40 overflow-y-auto space-y-1.5">' +
+          voices.map(v => `
+            <div class="flex items-center justify-between gap-2 bg-slate-900/90 rounded-lg px-2.5 py-1.5">
+              <div class="min-w-0 truncate"><span class="text-slate-100 font-medium">${escapeHtml(v.name)}</span> <span class="text-[10px] text-slate-400">(${escapeHtml(v.labels?.gender || v.category || '')})</span></div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="assignElevenVoice('maya', '${escapeHtml(v.voice_id)}', '${escapeHtml(v.name)}')" class="px-2 py-0.5 rounded bg-pink-500/25 text-pink-200 text-[10px]">Maya</button>
+                <button type="button" onclick="assignElevenVoice('ultron', '${escapeHtml(v.voice_id)}', '${escapeHtml(v.name)}')" class="px-2 py-0.5 rounded bg-cyan-500/25 text-cyan-200 text-[10px]">Ultron</button>
+              </div>
+            </div>
+          `).join('') + '</div>';
+      } catch (e) {
+        box.innerHTML = `<div class="text-rose-300">Failed: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+    function assignElevenVoice(who, voiceId, name) {
+      state.assistants[who].voice.elevenVoiceId = voiceId;
+      const inp = document.getElementById(`${who}ElevenIdInput`);
+      if (inp) inp.value = voiceId;
+      saveState();
+      showToast(`${who.toUpperCase()} voice set to ${name}!`);
+      previewVoice(who);
+    }
     function pickBestVoice(who, voices) {
       if (!voices || !voices.length) return null;
       const prefName = state.assistants[who].voice.name;
