@@ -468,7 +468,7 @@
           <div id="chatMessagesBox" class="h-80 md:h-96 overflow-y-auto scrollbar-thin space-y-3 p-2 bg-slate-950/60 rounded-xl border border-slate-800/80"></div>
           <form onsubmit="sendChatMessage(event)" class="flex gap-2">
             <button type="button" onclick="toggleVoiceListening()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300"><i data-lucide="mic" class="w-4 h-4"></i></button>
-            <input id="chatInput" type="text" placeholder="Ask Maya or Ultron in Hindi, English, or Hinglish..." class="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
+            <input id="chatInput" type="text" placeholder="Ask Maya or Ultron in Hindi, English, or Hinglish..." class="flex-1 min-w-0 bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
             <button type="submit" id="sendChatBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-semibold flex items-center gap-1.5">
               <span>Send</span> <i data-lucide="send" class="w-3.5 h-3.5"></i>
             </button>
@@ -494,7 +494,7 @@
               <div><label class="text-xs text-slate-400">Assistant Name</label><input id="buildNameInput" type="text" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm" /></div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div><label class="text-xs text-slate-400">AI Provider</label><select id="buildProviderSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs"><option value="gemini">Google Gemini (Free)</option><option value="grok">xAI Grok (Paid)</option></select></div>
-                <div><label class="text-xs text-slate-400">Model</label><select id="buildModelSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs"><option value="gemini-2.5-flash">gemini-2.5-flash</option><option value="gemini-2.5-pro">gemini-2.5-pro</option><option value="grok-3-mini">grok-3-mini</option><option value="grok-3">grok-3</option></select></div>
+                <div><label class="text-xs text-slate-400">Model</label><select id="buildModelSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Latest Free)</option><option value="gemini-3.5-flash">gemini-3.5-flash</option><option value="gemini-2.5-pro">gemini-2.5-pro</option><option value="grok-3-mini">grok-3-mini</option><option value="grok-3">grok-3</option></select></div>
               </div>
               <div><label class="text-xs text-slate-400">Language</label><select id="buildLangSelect" class="w-full mt-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs"><option value="hinglish">Hinglish</option><option value="hindi">Hindi</option><option value="english">English</option></select></div>
               <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2">
@@ -637,12 +637,12 @@
       userProfile: { name: 'Commander', notifications: true },
       assistants: {
         maya: {
-          name: 'MAYA', provider: 'gemini', model: 'gemini-2.5-flash', language: 'hinglish', memoryEnabled: true,
+          name: 'MAYA', provider: 'gemini', model: 'gemini-3.5-flash-lite', language: 'hinglish', memoryEnabled: true,
           tools: { tasks: true, memory: true, autoSpeak: true }, webhook: '', voice: { name: '', rate: 1.0, pitch: 1.15 },
           systemPrompt: 'You are MAYA, an intelligent, caring, friendly, and playfully warm female AI assistant. You fluently understand and respond in Hindi, English, and Hinglish. Always ask explicit permission before performing sensitive external actions.'
         },
         ultron: {
-          name: 'ULTRON', provider: 'gemini', model: 'gemini-2.5-flash', language: 'hinglish', memoryEnabled: true,
+          name: 'ULTRON', provider: 'gemini', model: 'gemini-3.5-flash-lite', language: 'hinglish', memoryEnabled: true,
           tools: { tasks: true, memory: true, autoSpeak: true }, webhook: '', voice: { name: '', rate: 1.0, pitch: 0.85 },
           systemPrompt: 'You are ULTRON, an intelligent, professional, confident male AI assistant and technology/productivity specialist. You fluently understand Hindi, English, and Hinglish. Keep answers structured, concise, and never fabricate unverified API data.'
         }
@@ -676,7 +676,10 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        return { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) };
+        const parsed = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) };
+        if (parsed.assistants?.maya?.model === 'gemini-2.5-flash') parsed.assistants.maya.model = 'gemini-3.5-flash-lite';
+        if (parsed.assistants?.ultron?.model === 'gemini-2.5-flash') parsed.assistants.ultron.model = 'gemini-3.5-flash-lite';
+        return parsed;
       } catch (e) { return JSON.parse(JSON.stringify(defaultState)); }
     }
 
@@ -971,7 +974,7 @@
         const sys = `${cfg.systemPrompt}\nLanguage: ${cfg.language}.\n${mems ? 'Memories:\n' + mems : ''}`;
         let reply = '';
         if (cfg.provider === 'gemini') {
-          const model = cfg.model.startsWith('gemini') ? cfg.model : 'gemini-2.5-flash';
+          const model = cfg.model.startsWith('gemini') ? cfg.model : 'gemini-3.5-flash-lite';
           const contents = state.chats[who].filter(m => m.role === 'user' || m.role === 'assistant').slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] }));
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
