@@ -24,7 +24,7 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx cap copy android
+          npx cap sync android
       - run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
