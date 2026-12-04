@@ -1003,11 +1003,18 @@
       if (msg && msg.content) speakText(msg.content, who);
     }
     async function speakText(text, who) {
-      const cleanText = String(text).replace(/[*_#`~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+      const cleanText = String(text).replace(/[*_#`~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+      if (!cleanText) return;
+      const p = state.assistants[who].voice;
+      const lang = state.assistants[who].language === 'english' ? 'en-IN' : 'hi-IN';
+      const rate = p.rate || 1.0;
+      const pitch = p.pitch || (who === 'maya' ? 1.2 : 0.8);
+
+      // 1. ElevenLabs Pro Voice (if API key configured)
       const elevenKey = state.apiKeys.elevenlabs;
       if (elevenKey) {
         try {
-          const voiceId = state.assistants[who].voice.elevenVoiceId || (who === 'maya' ? 'EXAVITQu4vr4xnSDxMaL' : 'ErXwobaYiN019PkySvjV');
+          const voiceId = p.elevenVoiceId || (who === 'maya' ? 'EXAVITQu4vr4xnSDxMaL' : 'ErXwobaYiN019PkySvjV');
           const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
             method: 'POST', headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json' },
             body: JSON.stringify({ text: cleanText.slice(0, 1000), model_id: 'eleven_multilingual_v2' })
@@ -1016,31 +1023,51 @@
             isSpeakingNow = true;
             const audio = new Audio(URL.createObjectURL(await res.blob()));
             audio.onended = () => { isSpeakingNow = false; if (handsFreeMode) setTimeout(startListeningOnce, 350); };
-            audio.play();
+            await audio.play();
             return;
+          } else {
+            showToast('ElevenLabs error — switching to Android TTS');
           }
         } catch (e) {}
       }
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      isSpeakingNow = true;
-      const u = new SpeechSynthesisUtterance(cleanText);
-      const p = state.assistants[who].voice;
-      const voices = window.speechSynthesis.getVoices();
-      const v = pickBestVoice(who, voices);
-      if (v) u.voice = v;
-      u.lang = state.assistants[who].language === 'english' ? 'en-IN' : 'hi-IN';
-      u.rate = p.rate || 1.0;
-      u.pitch = p.pitch || (who === 'maya' ? 1.2 : 0.8);
-      u.onend = () => {
+
+      // 2. Native Android Capacitor TextToSpeech Plugin (100% reliable inside APK)
+      const capTTS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+      if (capTTS && typeof capTTS.speak === 'function') {
+        try {
+          isSpeakingNow = true;
+          await capTTS.speak({ text: cleanText.slice(0, 3500), lang, rate, pitch, volume: 1.0, category: 'ambient' });
+          isSpeakingNow = false;
+          if (handsFreeMode) setTimeout(startListeningOnce, 350);
+          return;
+        } catch (e) {
+          isSpeakingNow = false;
+        }
+      }
+
+      // 3. Browser Web Speech API Fallback (with Chrome/Android WebView resume fix)
+      if (!('speechSynthesis' in window)) {
+        showToast('TTS not supported on this device/browser.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        isSpeakingNow = true;
+        const u = new SpeechSynthesisUtterance(cleanText);
+        const voices = window.speechSynthesis.getVoices();
+        const v = pickBestVoice(who, voices);
+        if (v) u.voice = v;
+        u.lang = lang;
+        u.rate = rate;
+        u.pitch = pitch;
+        u.onend = () => { isSpeakingNow = false; if (handsFreeMode) setTimeout(startListeningOnce, 350); };
+        u.onerror = () => { isSpeakingNow = false; if (handsFreeMode) setTimeout(startListeningOnce, 500); };
+        setTimeout(() => { window.speechSynthesis.speak(u); }, 60);
+      } catch (e) {
         isSpeakingNow = false;
-        if (handsFreeMode) setTimeout(startListeningOnce, 350);
-      };
-      u.onerror = () => {
-        isSpeakingNow = false;
-        if (handsFreeMode) setTimeout(startListeningOnce, 500);
-      };
-      window.speechSynthesis.speak(u);
+        showToast('Voice playback blocked — tap Speak button.');
+      }
     }
     function toggleHandsFree() {
       handsFreeMode = !handsFreeMode;
