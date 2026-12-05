@@ -33,10 +33,34 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-      - run: |
+      - name: Install Native Floating Blue Core Overlay
+        run: |
+          PKG_DIR="android/app/src/main/java/com/mayaultron/assistant"
+          mkdir -p "$PKG_DIR"
+          if [ -d "android-native-overlay" ]; then
+            cp android-native-overlay/FloatingCoreService.java "$PKG_DIR/"
+            cp android-native-overlay/OverlayPlugin.java "$PKG_DIR/"
+            cat << 'JAVA' > "$PKG_DIR/MainActivity.java"
+          package com.mayaultron.assistant;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(OverlayPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+          fi
+      - name: Add Permissions and Overlay Service to Manifest
+        run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
-            sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <application/' "$MANIFEST"
+            sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" \/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>\n    <application/' "$MANIFEST"
+          fi
+          if ! grep -q "FloatingCoreService" "$MANIFEST"; then
+            sed -i 's/<\/application>/    <service android:name=".FloatingCoreService" android:foregroundServiceType="dataSync" android:exported="false" \/>\n    <\/application>/' "$MANIFEST"
           fi
       - run: |
           cd android
