@@ -1153,17 +1153,36 @@
       const indian = voices.find(v => v.lang.toLowerCase().includes('in'));
       return indian || voices[0];
     }
-    function populateVoices() {
+    async function populateVoices() {
+      const mayaSel = document.getElementById('mayaVoiceSelect');
+      const ultronSel = document.getElementById('ultronVoiceSelect');
+      const capTTS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+      if (capTTS && typeof capTTS.getSupportedVoices === 'function') {
+        try {
+          const res = await capTTS.getSupportedVoices();
+          const voices = res.voices || [];
+          if (voices.length) {
+            const hiOrEn = voices.map((v, idx) => ({ v, idx })).filter(x => /hi|en/i.test(x.v.lang));
+            const list = hiOrEn.length ? hiOrEn : voices.map((v, idx) => ({ v, idx }));
+            const html = list.map(x => `<option value="cap:${x.idx}">${escapeHtml(x.v.name || x.v.voiceURI)} (${x.v.lang})</option>`).join('');
+            mayaSel.innerHTML = html;
+            ultronSel.innerHTML = html;
+            if (state.assistants.maya.voice.name) mayaSel.value = state.assistants.maya.voice.name;
+            if (state.assistants.ultron.voice.name) ultronSel.value = state.assistants.ultron.voice.name;
+            return;
+          }
+        } catch (e) {}
+      }
       if (!('speechSynthesis' in window)) return;
       const voices = window.speechSynthesis.getVoices();
       if (!voices.length) return;
       const html = voices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${v.lang})</option>`).join('');
-      document.getElementById('mayaVoiceSelect').innerHTML = html;
-      document.getElementById('ultronVoiceSelect').innerHTML = html;
+      mayaSel.innerHTML = html;
+      ultronSel.innerHTML = html;
       const bestMaya = pickBestVoice('maya', voices);
       const bestUltron = pickBestVoice('ultron', voices);
-      if (bestMaya) document.getElementById('mayaVoiceSelect').value = bestMaya.name;
-      if (bestUltron) document.getElementById('ultronVoiceSelect').value = bestUltron.name;
+      if (bestMaya) mayaSel.value = bestMaya.name;
+      if (bestUltron) ultronSel.value = bestUltron.name;
     }
     function saveVoicePref(who) {
       state.assistants[who].voice.name = document.getElementById(`${who}VoiceSelect`).value;
@@ -1250,7 +1269,9 @@
       if (capTTS && typeof capTTS.speak === 'function') {
         try {
           isSpeakingNow = true;
-          await capTTS.speak({ text: cleanText.slice(0, 3500), lang, rate, pitch, volume: 1.0, category: 'ambient' });
+          const capOpts = { text: cleanText.slice(0, 3500), lang, rate, pitch, volume: 1.0, category: 'ambient' };
+          if (p.name && p.name.startsWith('cap:')) capOpts.voice = parseInt(p.name.split(':')[1], 10);
+          await capTTS.speak(capOpts);
           isSpeakingNow = false;
           if (handsFreeMode) setTimeout(startListeningOnce, 350);
           return;
