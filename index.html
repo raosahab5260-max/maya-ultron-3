@@ -1955,7 +1955,13 @@
         </div>
       `).join('');
     }
-    function saveApiKey(id) { state.apiKeys[id] = document.getElementById(`keyInput_${id}`).value.trim(); saveState(); renderApiKeys(); showToast(`${id.toUpperCase()} saved`); }
+    function syncKeyToNativeOverlay() {
+      const p = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
+      if (p && typeof p.saveConfig === 'function') {
+        p.saveConfig({ geminiKey: state.apiKeys.gemini || '' }).catch(() => {});
+      }
+    }
+    function saveApiKey(id) { state.apiKeys[id] = document.getElementById(`keyInput_${id}`).value.trim(); saveState(); renderApiKeys(); syncKeyToNativeOverlay(); showToast(`${id.toUpperCase()} saved`); }
 
     function openConfirmModal(title, message, onConfirm, extraHtml = '') {
       const m = document.getElementById('appModal');
@@ -2532,6 +2538,7 @@
         return;
       }
       try {
+        syncKeyToNativeOverlay();
         const res = await plugin.startFloatingCore();
         if (res && res.granted) {
           showToast('Floating Blue Core is now active over all apps!');
