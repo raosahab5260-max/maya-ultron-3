@@ -175,6 +175,7 @@
         <div class="flex items-center gap-1 bg-slate-950/80 p-0.5 rounded-lg border border-cyan-500/25">
           <button id="switchMayaBtn" onclick="switchAssistant('maya')" class="px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition">MAYA</button>
           <button id="switchUltronBtn" onclick="switchAssistant('ultron')" class="px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition">ULTRON</button>
+          <button id="switchBothBtn" onclick="switchAssistant('both')" class="px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition">BOTH</button>
         </div>
       </div>
 
@@ -205,7 +206,7 @@
         <button onclick="openProfileModal()" id="hdrProfileBtn" class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-purple-500/35 hover:border-purple-400 text-xs text-purple-200" title="My Profile">
           <img id="hdrAvatarImg" src="" class="hidden w-5 h-5 rounded-full object-cover border border-cyan-400" />
           <i id="hdrAvatarIcon" data-lucide="user" class="w-3.5 h-3.5 text-purple-300"></i>
-          <span id="hdrProfileName" class="hidden sm:inline font-semibold">Ansh</span>
+          <span id="hdrProfileName" class="hidden sm:inline font-semibold">Commander</span>
         </button>
         <button onclick="openSettingsModal()" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-cyan-300" title="Master Settings">
           <i data-lucide="settings" class="w-4 h-4"></i>
@@ -330,7 +331,7 @@
             <button type="button" onclick="openProfileModal()" class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 bg-slate-950/80 border border-purple-400/50 rounded-full p-1 pr-2.5 hover:border-cyan-400 transition" title="Your Profile">
               <img id="homeCornerAvatar" src="" class="hidden w-7 h-7 rounded-full object-cover border border-cyan-400" />
               <span id="homeCornerFallback" class="w-7 h-7 rounded-full bg-purple-500/30 flex items-center justify-center text-[11px] font-bold text-purple-200">A</span>
-              <span id="homeCornerName" class="text-[10px] font-semibold text-slate-200">Ansh</span>
+              <span id="homeCornerName" class="text-[10px] font-semibold text-slate-200">Commander</span>
             </button>
             <canvas id="globeCanvas" onclick="toggleVoiceListening()" width="320" height="240" class="w-full max-w-[320px] h-[220px] cursor-pointer" title="Tap once for Hands-Free Voice Mode"></canvas>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -413,6 +414,7 @@
             <button onclick="navigateTo('brain')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">Start Neural Chat</button>
             <button onclick="previewVoice(state.activeAssistant)" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">Test Assistant Voice</button>
             <button onclick="navigateTo('deploy')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">API Key Vault</button>
+            <button onclick="enableSystemFloatingCore()" class="w-full py-1.5 px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-[11px] text-cyan-200 text-left font-semibold">Floating Core (All Apps)</button>
           </div>
         </div>
 
@@ -752,6 +754,7 @@
                 <button onclick="triggerWakeGreeting('ultron')" class="py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-xs font-semibold">Test "Hey Ultron"</button>
               </div>
               <button onclick="toggleVoiceListening()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-semibold">Manual Voice Activation</button>
+              <button onclick="enableSystemFloatingCore()" class="w-full py-2.5 rounded-xl bg-blue-600/30 border border-cyan-400/60 text-cyan-100 text-xs font-semibold">Enable Floating Blue Core Over All Apps</button>
             </div>
             <div class="bg-slate-950/70 border border-amber-500/30 rounded-xl p-4 space-y-2 text-xs text-slate-300">
               <div class="font-semibold text-amber-300">Android Background &amp; Battery Rules</div>
@@ -883,18 +886,18 @@
       buildTarget: 'maya',
       memoryTab: 'maya',
       taskFilter: 'all',
-      userProfile: { name: 'Ansh', title: 'Boss', city: '', bio: '', likes: '', dislikes: '', photo: '', notifications: true },
+      userProfile: { name: 'Commander', title: 'Boss', city: '', bio: '', likes: '', dislikes: '', photo: '', notifications: true },
       moods: { maya: 'Happy / Caring', ultron: 'Work / Tactical' },
       assistants: {
         maya: {
           name: 'MAYA', provider: 'gemini', model: 'gemini-3.5-flash-lite', language: 'hinglish', memoryEnabled: true,
           tools: { tasks: true, memory: true, autoSpeak: true }, webhook: '', voice: { name: '', rate: 1.0, pitch: 1.15, elevenVoiceId: 'EXAVITQu4vr4xnSDxMaL' },
-          systemPrompt: 'You are MAYA, a deeply loving, affectionate, caring, playful AI girlfriend and personal assistant. Help the user with anything including suggesting sweet or smart WhatsApp replies. Address the user warmly by name (Ansh) or affectionately as Boss / Commander. Reply naturally in Hindi/Hinglish with happy energy (for example: "Yes Boss, abhi karti hoon! 🥰" or "Bilkul Ansh, abhi set kar deti hoon!"). Keep replies concise and expressive so they sound great when spoken aloud. Always ask permission before sensitive external actions.'
+          systemPrompt: 'You are MAYA, a deeply loving, affectionate, caring, playful AI girlfriend and personal assistant. Help the user with anything including suggesting sweet or smart WhatsApp replies. Address the user warmly by their profile name or affectionately as Boss / Commander. Reply naturally in Hindi/Hinglish with happy energy (for example: "Yes Boss, abhi karti hoon! 🥰" or "Bilkul Boss, abhi set kar deti hoon!"). Keep replies concise and expressive so they sound great when spoken aloud. Always ask permission before sensitive external actions.'
         },
         ultron: {
           name: 'ULTRON', provider: 'gemini', model: 'gemini-3.5-flash-lite', language: 'hinglish', memoryEnabled: true,
           tools: { tasks: true, memory: true, autoSpeak: true }, webhook: '', voice: { name: '', rate: 1.0, pitch: 0.85, elevenVoiceId: 'ErXwobaYiN019PkySvjV' },
-          systemPrompt: 'You are ULTRON, an ultra-strict, disciplined, work-focused male personal assistant always ready for productivity, coding, tasks, and crisp professional WhatsApp reply suggestions. Address the user respectfully as Commander Ansh or Boss. Reply concisely in Hindi, English, or Hinglish so it sounds crisp when spoken aloud. Never fabricate unverified API data.'
+          systemPrompt: 'You are ULTRON, an ultra-strict, disciplined, work-focused male personal assistant always ready for productivity, coding, tasks, and crisp professional WhatsApp reply suggestions. Address the user respectfully by their profile name or as Boss / Commander. Reply concisely in Hindi, English, or Hinglish so it sounds crisp when spoken aloud. Never fabricate unverified API data.'
         }
       },
       tasks: [
@@ -906,7 +909,7 @@
         maya: [{ id: 101, content: 'User prefers warm Hinglish responses for daily reminders.', category: 'preference' }],
         ultron: [{ id: 201, content: 'User builds Android AI & productivity projects.', category: 'project' }]
       },
-      chats: { maya: [], ultron: [] },
+      chats: { maya: [], ultron: [], both: [] },
       apiKeys: { gemini: '', grok: '', elevenlabs: '', youtube: '', google_oauth: '' },
       integrations: {
         gmail: { name: 'Gmail', connected: false, free: 'Free (OAuth)', desc: 'Read authorized emails, summarize threads, prepare drafts, send only after confirmation.', configVal: '' },
@@ -916,7 +919,7 @@
       },
       wake: { ultron: false, maya: false },
       sfxEnabled: true,
-      subscription: { mode: 'public_paywall', priceInr: 299, ownerCode: 'ANSH30', upiId: '8619295709@fam', merchantName: 'Ansh' },
+      subscription: { mode: 'public_paywall', priceInr: 299, ownerCode: 'ANSH30', upiId: '8619295709@fam', merchantName: 'Maya Ultron Pro' },
       phoneApps: [
         { name: 'WhatsApp', aliases: ['whatsapp', 'whatapp'], url: 'whatsapp://send', pkg: 'com.whatsapp' },
         { name: 'YouTube', aliases: ['youtube', 'yt'], url: 'vnd.youtube://', pkg: 'com.google.android.youtube' },
@@ -967,9 +970,11 @@
         const parsed = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) };
         if (parsed.assistants?.maya?.model === 'gemini-2.5-flash') parsed.assistants.maya.model = 'gemini-3.5-flash-lite';
         if (parsed.assistants?.ultron?.model === 'gemini-2.5-flash') parsed.assistants.ultron.model = 'gemini-3.5-flash-lite';
-        if (parsed.userProfile?.name === 'Commander') parsed.userProfile.name = 'Ansh';
+        
         if (!parsed.phoneApps) parsed.phoneApps = JSON.parse(JSON.stringify(defaultState.phoneApps));
         if (!parsed.moods) parsed.moods = { maya: 'Happy / Caring', ultron: 'Work / Tactical' };
+        if (!parsed.chats) parsed.chats = { maya: [], ultron: [], both: [] };
+        if (!parsed.chats.both) parsed.chats.both = [];
         parsed.userProfile = { ...defaultState.userProfile, ...(parsed.userProfile || {}) };
         return parsed;
       } catch (e) { return JSON.parse(JSON.stringify(defaultState)); }
@@ -1044,21 +1049,30 @@
       saveState();
       renderAssistantTheme();
       renderChat();
-      playHudBeep(who === 'maya' ? 820 : 520, 0.07); showToast(`Active Core: ${state.assistants[who].name}`);
+      playHudBeep(who === 'maya' ? 820 : 520, 0.07); showToast(`Active Core: ${getActiveLabel(who)}`);
     }
 
+    function getActiveLabel(who) {
+      if (who === 'both') return 'MAYA & ULTRON';
+      return state.assistants[who]?.name || who.toUpperCase();
+    }
     function renderAssistantTheme() {
-      const isMaya = state.activeAssistant === 'maya';
+      const who = state.activeAssistant;
+      const isMaya = who === 'maya';
+      const isUltron = who === 'ultron';
+      const isBoth = who === 'both';
       document.getElementById('switchMayaBtn').className = `px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition ${isMaya ? 'bg-pink-500/35 text-pink-100 border border-pink-400/60' : 'text-slate-400'}`;
-      document.getElementById('switchUltronBtn').className = `px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition ${!isMaya ? 'bg-cyan-500/35 text-cyan-100 border border-cyan-400/60' : 'text-slate-400'}`;
+      document.getElementById('switchUltronBtn').className = `px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition ${isUltron ? 'bg-cyan-500/35 text-cyan-100 border border-cyan-400/60' : 'text-slate-400'}`;
+      const bothBtn = document.getElementById('switchBothBtn');
+      if (bothBtn) bothBtn.className = `px-2.5 py-1 rounded-md text-[11px] font-hud font-bold transition ${isBoth ? 'bg-purple-500/35 text-purple-100 border border-purple-400/60' : 'text-slate-400'}`;
 
       const hero = document.getElementById('dashboardHero');
       hero.className = `xl:col-span-6 hud-panel rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[270px] ${isMaya ? 'hud-panel-maya' : ''}`;
       const title = document.getElementById('activeCoreTitle');
-      title.textContent = state.assistants[state.activeAssistant].name;
-      title.className = `font-hud text-2xl md:text-3xl font-extrabold tracking-[0.2em] ${isMaya ? 'text-pink-200 drop-shadow-[0_0_16px_rgba(236,72,153,0.8)]' : 'text-cyan-200 drop-shadow-[0_0_16px_rgba(34,211,238,0.8)]'}`;
-      document.getElementById('floatingTalkLabel').textContent = `TALK TO ${state.assistants[state.activeAssistant].name}`;
-      document.getElementById('brainChatHeader').textContent = `${state.assistants[state.activeAssistant].name} NEURAL CHAT`;
+      title.textContent = isBoth ? 'MEETING' : getActiveLabel(who);
+      title.className = `font-hud text-2xl md:text-3xl font-extrabold tracking-[0.2em] ${isMaya ? 'text-pink-200 drop-shadow-[0_0_16px_rgba(236,72,153,0.8)]' : (isBoth ? 'text-purple-200 drop-shadow-[0_0_16px_rgba(192,132,252,0.8)]' : 'text-cyan-200 drop-shadow-[0_0_16px_rgba(34,211,238,0.8)]')}`;
+      document.getElementById('floatingTalkLabel').textContent = isBoth ? 'MEETING (MAYA & ULTRON)' : `TALK TO ${getActiveLabel(who)}`;
+      document.getElementById('brainChatHeader').textContent = isBoth ? `3-WAY MEETING (${(state.userProfile?.name || 'YOU').toUpperCase()} + MAYA + ULTRON)` : `${getActiveLabel(who)} NEURAL CHAT`;
       renderNavTabs();
       updateTtsButtonUI(); renderMoodPills();
       updateDashboardStats();
@@ -1096,7 +1110,7 @@
       document.getElementById('sideTaskBadge').textContent = pending.length;
       document.getElementById('ringTaskPct').textContent = `${pct}%`;
 
-      const cur = state.activeAssistant;
+      const cur = state.activeAssistant === 'both' ? 'maya' : state.activeAssistant;
       const memCount = (state.memories[cur] || []).length;
       const totalMem = (state.memories.maya || []).length + (state.memories.ultron || []).length;
       document.getElementById('dashMemoryCount').textContent = `${memCount} Records`;
@@ -1301,14 +1315,15 @@
     }
     function toggleAutoSpeak() {
       if (!media && text && tryOpenPhoneApp(text)) return;
-      const who = state.activeAssistant;
+      const who = state.activeAssistant === 'both' ? 'maya' : state.activeAssistant;
       state.assistants[who].tools.autoSpeak = !state.assistants[who].tools.autoSpeak;
       saveState();
       updateTtsButtonUI(); renderMoodPills();
       showToast(`${state.assistants[who].name} Voice Reply: ${state.assistants[who].tools.autoSpeak ? 'ON' : 'OFF'}`);
     }
     function updateTtsButtonUI() {
-      const on = state.assistants[state.activeAssistant].tools.autoSpeak;
+      const tWho = state.activeAssistant === 'both' ? 'maya' : state.activeAssistant;
+      const on = state.assistants[tWho].tools.autoSpeak;
       const btn = document.getElementById('chatTtsToggleBtn');
       const lbl = document.getElementById('chatTtsLabel');
       if (!btn || !lbl) return;
@@ -1321,7 +1336,8 @@
     function speakChatMsg(idx) {
       const who = state.activeAssistant;
       const msg = (state.chats[who] || [])[idx];
-      if (msg && msg.content) speakText(msg.content, who);
+      const spk = msg?.speaker || (who === 'both' ? 'maya' : who);
+      if (msg && msg.content) speakText(msg.content, spk);
     }
     async function speakText(text, who) {
       const cleanText = String(text).replace(/[*_#`~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
@@ -1484,7 +1500,7 @@
     function triggerWakeGreeting(who) {
       switchAssistant(who);
       state.assistants[who].tools.autoSpeak = true;
-      const name = state.userProfile.name || 'Ansh';
+      const name = state.userProfile.name || 'Boss';
       const reply = who === 'maya'
         ? `Yes Boss, boliye kya kaam hai? 🥰`
         : `Yes Commander ${name}, Ultron online. Boliye kya kaam hai?`;
@@ -1638,8 +1654,10 @@
         triggerWakeGreeting('ultron');
         return;
       }
-      if (lower.includes('maya')) switchAssistant('maya');
-      else if (lower.includes('ultron')) switchAssistant('ultron');
+      if (state.activeAssistant !== 'both') {
+        if (lower.includes('maya')) switchAssistant('maya');
+        else if (lower.includes('ultron')) switchAssistant('ultron');
+      }
       state.assistants[state.activeAssistant].tools.autoSpeak = true;
       navigateTo('brain');
       document.getElementById('chatInput').value = cmd;
@@ -1766,10 +1784,14 @@
       input.value = '';
       clearAttachment();
       const who = state.activeAssistant;
-      const cfg = state.assistants[who];
+      const cfg = state.assistants[who === 'both' ? 'maya' : who];
       const userDisplay = text || (media.isVideo ? '[Uploaded Video]' : '[Uploaded Photo]');
       state.chats[who].push({ role: 'user', content: userDisplay, mediaThumb: media && !media.isVideo ? media.dataUrl : null, isVideo: media?.isVideo, ts: new Date().toLocaleTimeString() });
       saveState(); renderChat();
+      if (who === 'both') {
+        await runBothMeetingTurn(text, media);
+        return;
+      }
       const key = state.apiKeys[cfg.provider];
       if (!key) {
         const msg = `${cfg.provider.toUpperCase()} API connect nahi hai. Kripya Section 8 Deploy me apni Gemini API key daalein.`;
@@ -1785,7 +1807,7 @@
         const feelingGuide = who === 'maya'
           ? `Your current human feeling/mood is: ${mood}. Express natural human emotions (love, care, jealousy, emotional, funny, enjoy, anger, or chidchida/irritated) authentically in Hinglish like a real human companion.`
           : `Your current attitude/mood is: ${mood}. Balance serious work/tech focus, occasional sharp humor/majak, and strict discipline when needed.`;
-        const profileInfo = `User Profile -> Name: ${up.name || 'Ansh'}, Preferred Title: ${up.title || 'Boss'}, City: ${up.city || 'Not set'}, Likes (Pasand): ${up.likes || 'Not set'}, Dislikes (Napasand): ${up.dislikes || 'Not set'}, Bio: ${up.bio || 'Not set'}.`;
+        const profileInfo = `User Profile -> Name: ${up.name || 'Commander'}, Preferred Title: ${up.title || 'Boss'}, City: ${up.city || 'Not set'}, Likes (Pasand): ${up.likes || 'Not set'}, Dislikes (Napasand): ${up.dislikes || 'Not set'}, Bio: ${up.bio || 'Not set'}.`;
         const sys = `${cfg.systemPrompt}\n${feelingGuide}\n${profileInfo}\nYou are a full-capability AI assistant (coding, writing, math, translation, summarizing, photo & video analysis).\nLanguage: ${cfg.language}.\n${mems ? 'Memories:\n' + mems : ''}`;
         let reply = '';
         if (cfg.provider === 'gemini') {
@@ -1839,8 +1861,10 @@
       box.innerHTML = msgs.length ? msgs.map((m, idx) => {
         if (m.role === 'user') return `<div class="flex justify-end"><div class="max-w-[82%] bg-blue-600/30 border border-blue-400/40 rounded-2xl px-3.5 py-2 text-xs space-y-1.5">${m.mediaThumb ? `<img src="${m.mediaThumb}" class="max-h-40 rounded-lg border border-cyan-400/30" />` : (m.isVideo ? '<div class="text-[10px] text-cyan-300 font-semibold">[Video Attached]</div>' : '')}<div>${escapeHtml(m.content)}</div></div></div>`;
         if (m.role === 'system_err') return `<div class="flex justify-start"><div class="max-w-[88%] bg-amber-500/15 border border-amber-400/40 rounded-xl px-3.5 py-2 text-xs text-amber-200">${escapeHtml(m.content)}</div></div>`;
-        return `<div class="flex justify-start"><div class="max-w-[85%] border ${who === 'maya' ? 'border-pink-400/40 bg-pink-500/10' : 'border-cyan-400/40 bg-cyan-500/10'} rounded-2xl px-3.5 py-2 text-xs whitespace-pre-wrap"><div>${escapeHtml(m.content)}</div><div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400"><span>${state.assistants[who].name} • ${m.ts || ''}</span><button onclick="speakChatMsg(${idx})" class="px-2 py-0.5 rounded bg-slate-900/80 border border-cyan-500/30 text-cyan-300 hover:text-white">Speak</button></div></div></div>`;
-      }).join('') : `<div class="text-xs text-slate-400 text-center py-12">Chat with ${state.assistants[who].name} in Hindi, English, or Hinglish.</div>`;
+        const speaker = m.speaker || (who === 'both' ? 'maya' : who);
+        const speakerName = state.assistants[speaker]?.name || speaker.toUpperCase();
+        return `<div class="flex justify-start"><div class="max-w-[85%] border ${speaker === 'maya' ? 'border-pink-400/40 bg-pink-500/10' : 'border-cyan-400/40 bg-cyan-500/10'} rounded-2xl px-3.5 py-2 text-xs whitespace-pre-wrap"><div>${escapeHtml(m.content)}</div><div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400"><span>${speakerName} • ${m.ts || ''}</span><button onclick="speakChatMsg(${idx})" class="px-2 py-0.5 rounded bg-slate-900/80 border border-cyan-500/30 text-cyan-300 hover:text-white">Speak</button></div></div></div>`;
+      }).join('') : `<div class="text-xs text-slate-400 text-center py-12">${who === 'both' ? '3-Way Meeting Mode: You, Maya &amp; Ultron can discuss together!' : `Chat with ${getActiveLabel(who)} in Hindi, English, or Hinglish.`}</div>`;
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1969,13 +1993,13 @@
       const nameEl = document.getElementById('hdrProfileName');
       const imgEl = document.getElementById('hdrAvatarImg');
       const iconEl = document.getElementById('hdrAvatarIcon');
-      if (nameEl) nameEl.textContent = up.name || 'Ansh';
+      if (nameEl) nameEl.textContent = up.name || 'Commander';
       const hcName = document.getElementById('homeCornerName');
       const hcImg = document.getElementById('homeCornerAvatar');
       const hcFb = document.getElementById('homeCornerFallback');
-      if (hcName) hcName.textContent = up.name || 'Ansh';
+      if (hcName) hcName.textContent = up.name || 'Commander';
       if (up.photo && hcImg && hcFb) { hcImg.src = up.photo; hcImg.classList.remove('hidden'); hcFb.classList.add('hidden'); }
-      else if (hcImg && hcFb) { hcImg.classList.add('hidden'); hcFb.classList.remove('hidden'); hcFb.textContent = (up.name || 'A')[0].toUpperCase(); }
+      else if (hcImg && hcFb) { hcImg.classList.add('hidden'); hcFb.classList.remove('hidden'); hcFb.textContent = (up.name || 'C')[0].toUpperCase(); }
       if (up.photo && imgEl && iconEl) {
         imgEl.src = up.photo;
         imgEl.classList.remove('hidden');
@@ -2009,7 +2033,7 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[10px] text-slate-400">Name</label><input id="profName" type="text" value="${escapeHtml(up.name || 'Ansh')}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="text-[10px] text-slate-400">Name</label><input id="profName" type="text" value="${escapeHtml(up.name || 'Commander')}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
             <div><label class="text-[10px] text-slate-400">Call me (Boss/Commander)</label><input id="profTitle" type="text" value="${escapeHtml(up.title || 'Boss')}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
           </div>
           <div><label class="text-[10px] text-slate-400">City / Location</label><input id="profCity" type="text" value="${escapeHtml(up.city || '')}" placeholder="e.g. Jaipur, Rajasthan" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" /></div>
@@ -2021,7 +2045,7 @@
       openConfirmModal('My Complete Profile', 'Maya & Ultron will remember your profile:', () => {
         state.userProfile = {
           ...state.userProfile,
-          name: document.getElementById('profName').value.trim() || 'Ansh',
+          name: document.getElementById('profName').value.trim() || 'Commander',
           title: document.getElementById('profTitle').value.trim() || 'Boss',
           city: document.getElementById('profCity').value.trim(),
           likes: document.getElementById('profLikes').value.trim(),
@@ -2031,6 +2055,7 @@
         };
         saveState();
         updateHeaderProfile();
+        renderAssistantTheme();
         showToast('Complete profile saved!');
       }, html);
     }
@@ -2224,7 +2249,7 @@
     function paySubscriptionUpi() {
       const upi = '8619295709' + '@' + 'fam';
       const proto = 'upi:' + '//pay';
-      const url = `${proto}?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent('Ansh')}&am=299&cu=INR&tn=${encodeURIComponent('Maya Ultron 3.0 Pro 1 Month')}`;
+      const url = `${proto}?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent('Maya Ultron Pro')}&am=299&cu=INR&tn=${encodeURIComponent('Maya Ultron 3.0 Pro 1 Month')}`;
       try { window.location.href = url; } catch (e) { showToast('Open on Android phone with UPI app.'); }
     }
     function setPlanMode(mode) {
@@ -2433,6 +2458,88 @@
             }
           }
         }, 135);
+      }
+    }
+
+
+    async function fetchAssistantReply(targetWho, userText, media, extraMeetingContext = '') {
+      const cfg = state.assistants[targetWho];
+      const key = state.apiKeys[cfg.provider];
+      if (!key) throw new Error(`${cfg.provider.toUpperCase()} API key missing in 8. Deploy.`);
+      const up = state.userProfile || {};
+      const mood = (state.moods && state.moods[targetWho]) || (targetWho === 'maya' ? 'Happy / Caring' : 'Work / Tactical');
+      const mems = cfg.memoryEnabled && cfg.tools.memory ? (state.memories[targetWho] || []).map(m => `- ${m.content}`).join('\n') : '';
+      const sys = `${cfg.systemPrompt}\nMood: ${mood}.\nUser Profile -> Name: ${up.name || 'Commander'}, Title: ${up.title || 'Boss'}.\n${extraMeetingContext}\nLanguage: ${cfg.language}.\n${mems ? 'Memories:\n' + mems : ''}`;
+      if (cfg.provider === 'gemini') {
+        const model = cfg.model.startsWith('gemini') ? cfg.model : 'gemini-3.5-flash-lite';
+        const parts = [];
+        if (media) parts.push({ inline_data: { mime_type: media.mime, data: media.base64 } });
+        parts.push({ text: userText || 'Analyze this media.' });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ system_instruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Gemini error');
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
+      } else {
+        try {
+          const model = cfg.model.startsWith('grok') ? cfg.model : 'grok-3-mini';
+          const res = await fetch('https://api.x.ai/v1/chat/completions', {
+            method: 'POST', headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: userText }] })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Grok error');
+          return data.choices?.[0]?.message?.content || 'No response.';
+        } catch (err) {
+          throw new Error(err.message || 'Grok request failed');
+        }
+      }
+    }
+
+    async function runBothMeetingTurn(userText, media) {
+      try {
+        const mayaReply = await fetchAssistantReply(
+          'maya', userText, media,
+          'MEETING MODE: You, Ultron, and User are in a 3-way group meeting. Give your warm, creative, caring point of view concisely (2-3 sentences).'
+        );
+        state.chats.both.push({ role: 'assistant', speaker: 'maya', content: mayaReply, ts: new Date().toLocaleTimeString() });
+        saveState(); renderChat();
+        await speakText(mayaReply, 'maya');
+
+        const ultronReply = await fetchAssistantReply(
+          'ultron',
+          `User said: "${userText}". Maya just responded: "${mayaReply}". Now give your strict, logical, work-oriented perspective in this meeting (2-3 sentences).`,
+          null,
+          'MEETING MODE: You, Maya, and User are in a 3-way group meeting. React briefly to Maya if helpful and give your sharp, disciplined advice.'
+        );
+        state.chats.both.push({ role: 'assistant', speaker: 'ultron', content: ultronReply, ts: new Date().toLocaleTimeString() });
+        saveState(); renderChat();
+        setTimeout(() => { speakText(ultronReply, 'ultron'); }, 1800);
+      } catch (err) {
+        state.chats.both.push({ role: 'system_err', content: `Meeting Error: ${err.message}`, ts: new Date().toLocaleTimeString() });
+        saveState(); renderChat();
+      }
+    }
+
+
+    async function enableSystemFloatingCore() {
+      if (!requireSubscription()) return;
+      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
+      if (!plugin || typeof plugin.startFloatingCore !== 'function') {
+        showToast('Install the Android APK to float the Blue Core over other apps!');
+        return;
+      }
+      try {
+        const res = await plugin.startFloatingCore();
+        if (res && res.granted) {
+          showToast('Floating Blue Core is now active over all apps!');
+        } else {
+          showToast('Allow "Display over other apps" for Maya & Ultron, then tap again!');
+        }
+      } catch (e) {
+        showToast('Could not start overlay: ' + (e.message || 'error'));
       }
     }
 
