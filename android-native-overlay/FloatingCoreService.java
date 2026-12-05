@@ -5,26 +5,65 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class FloatingCoreService extends Service {
     private WindowManager windowManager;
     private View floatingOrb;
+    private LinearLayout miniHudPill;
+    private TextView hudStatusText;
+    private SpeechRecognizer speechRecognizer;
+    private TextToSpeech tts;
+    private boolean isListening = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     public void onCreate() {
         super.onCreate();
         startForegroundNotif();
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                tts.setLanguage(new Locale("hi", "IN"));
+            }
+        });
+        setupFloatingOrb();
+        setupMiniHudPill();
+    }
 
+    private void setupFloatingOrb() {
         GradientDrawable orbBg = new GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             new int[] { Color.parseColor("#00E5FF"), Color.parseColor("#1D4ED8"), Color.parseColor("#020B24") }
@@ -35,7 +74,7 @@ public class FloatingCoreService extends Service {
         floatingOrb = new View(this);
         floatingOrb.setBackground(orbBg);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            floatingOrb.setElevation(18f);
+            floatingOrb.setElevation(20f);
         }
 
         int layoutFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -74,36 +113,204 @@ public class FloatingCoreService extends Service {
                         float dx = Math.abs(event.getRawX() - initialTouchX);
                         float dy = Math.abs(event.getRawY() - initialTouchY);
                         if (dx < 14 && dy < 14 && (System.currentTimeMillis() - downTime) < 400) {
-                            Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
-                            if (launch != null) {
-                                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                                startActivity(launch);
-                            }
+                            triggerOverlayVoiceCommand();
                         }
                         return true;
                 }
                 return false;
             }
         });
-
         windowManager.addView(floatingOrb, params);
+    }
+
+    private void setupMiniHudPill() {
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setColor(Color.parseColor("#E6020B24"));
+        pillBg.setCornerRadius(36f);
+        pillBg.setStroke(3, Color.parseColor("#00E5FF"));
+
+        miniHudPill = new LinearLayout(this);
+        miniHudPill.setOrientation(LinearLayout.VERTICAL);
+        miniHudPill.setBackground(pillBg);
+        miniHudPill.setPadding(32, 20, 32, 20);
+        miniHudPill.setVisibility(View.GONE);
+
+        hudStatusText = new TextView(this);
+        hudStatusText.setTextColor(Color.parseColor("#E0F2FE"));
+        hudStatusText.setTextSize(13f);
+        hudStatusText.setText("Listening...");
+        miniHudPill.addView(hudStatusText);
+        miniHudPill.setOnClickListener(v -> miniHudPill.setVisibility(View.GONE));
+
+        int layoutFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            : WindowManager.LayoutParams.TYPE_PHONE;
+
+        WindowManager.LayoutParams pillParams = new WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            layoutFlag,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        );
+        pillParams.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        pillParams.y = 120;
+        pillParams.width = (int) (290 * getResources().getDisplayMetrics().density);
+        windowManager.addView(miniHudPill, pillParams);
+    }
+
+    private void triggerOverlayVoiceCommand() {
+        mainHandler.post(() -> {
+            if (isListening && speechRecognizer != null) {
+                speechRecognizer.stopListening();
+                isListening = false;
+                miniHudPill.setVisibility(View.GONE);
+                return;
+            }
+            miniHudPill.setVisibility(View.VISIBLE);
+            hudStatusText.setText("Maya/Ultron Listening... Boliye!");
+            startSpeechCapture();
+        });
+    }
+
+    private void startSpeechCapture() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            hudStatusText.setText("Voice recognition unavailable on device.");
+            return;
+        }
+        if (speechRecognizer != null) { try { speechRecognizer.destroy(); } catch (Exception ignored) {} }
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        speechRecognizer.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle params) { isListening = true; }
+            @Override public void onBeginningOfSpeech() {}
+            @Override public void onRmsChanged(float rmsdB) {}
+            @Override public void onBufferReceived(byte[] buffer) {}
+            @Override public void onEndOfSpeech() { isListening = false; }
+            @Override public void onError(int error) {
+                isListening = false;
+                hudStatusText.setText("Tap orb again to speak.");
+                mainHandler.postDelayed(() -> miniHudPill.setVisibility(View.GONE), 2500);
+            }
+            @Override public void onResults(Bundle results) {
+                isListening = false;
+                ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (matches != null && !matches.isEmpty()) handleSpokenCommand(matches.get(0));
+            }
+            @Override public void onPartialResults(Bundle partialResults) {}
+            @Override public void onEvent(int eventType, Bundle params) {}
+        });
+
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+        speechRecognizer.startListening(intent);
+    }
+
+    private void handleSpokenCommand(String cmd) {
+        String lower = cmd.toLowerCase(Locale.ROOT);
+        hudStatusText.setText("You: " + cmd);
+        if (lower.equals("hey maya") || lower.equals("hay maya") || lower.equals("hello maya")) {
+            speakAndShow("Yes Boss, boliye kya kaam hai?", "maya"); return;
+        }
+        if (lower.equals("hey ultron") || lower.equals("hay ultron") || lower.equals("hello ultron")) {
+            speakAndShow("Yes Boss, Ultron online. Command dijiye.", "ultron"); return;
+        }
+        if (lower.contains("youtube") && (lower.contains("search") || lower.contains("chalao") || lower.contains("play"))) {
+            String q = cmd.replaceAll("(?i).*youtube\\s*(par|pe|me|on)?", "").replaceAll("(?i)(search|karo|kholo|chalao|play)", "").trim();
+            speakAndShow("Okk Boss, YouTube par search kar rahi hoon.", "maya");
+            openUri("https://www.youtube.com/results?search_query=" + URLEncoder.encode(q));
+            return;
+        }
+        if (lower.contains("spotify") && (lower.contains("play") || lower.contains("chalao") || lower.contains("song"))) {
+            String q = cmd.replaceAll("(?i).*spotify\\s*(par|pe|me|on)?", "").replaceAll("(?i)(play|chalao|song|gaana)", "").trim();
+            speakAndShow("Okk Boss, Spotify par chala rahi hoon.", "maya");
+            openUri("spotify:search:" + URLEncoder.encode(q));
+            return;
+        }
+        if (lower.contains("kholo") || lower.contains("open") || lower.contains("chalu")) {
+            if (lower.contains("whatsapp")) { speakAndShow("Okk Boss, WhatsApp khol rahi hoon.", "maya"); openPackage("com.whatsapp"); return; }
+            if (lower.contains("youtube")) { speakAndShow("Okk Boss, YouTube khol rahi hoon.", "maya"); openPackage("com.google.android.youtube"); return; }
+            if (lower.contains("instagram") || lower.contains("insta")) { speakAndShow("Okk Boss, Instagram khol rahi hoon.", "maya"); openPackage("com.instagram.android"); return; }
+            if (lower.contains("spotify")) { speakAndShow("Okk Boss, Spotify khol rahi hoon.", "maya"); openPackage("com.spotify.music"); return; }
+            if (lower.contains("chrome")) { speakAndShow("Okk Boss, Chrome khol rahi hoon.", "maya"); openPackage("com.android.chrome"); return; }
+            if (lower.contains("phonepe")) { speakAndShow("Okk Boss, PhonePe khol rahi hoon.", "maya"); openPackage("com.phonepe.app"); return; }
+            if (lower.contains("paytm")) { speakAndShow("Okk Boss, Paytm khol rahi hoon.", "maya"); openPackage("net.one97.paytm"); return; }
+            if (lower.contains("gpay") || lower.contains("google pay")) { speakAndShow("Okk Boss, Google Pay khol rahi hoon.", "maya"); openPackage("com.google.android.apps.nbu.paisa.user"); return; }
+        }
+        askGeminiOverOverlay(cmd, lower.contains("ultron") ? "ultron" : "maya");
+    }
+
+    private void askGeminiOverOverlay(String cmd, String who) {
+        SharedPreferences prefs = getSharedPreferences("maya_ultron_prefs", MODE_PRIVATE);
+        String apiKey = prefs.getString("geminiKey", "");
+        if (apiKey.isEmpty()) { speakAndShow("App ke 8. Deploy me Gemini API key daalein.", who); return; }
+        hudStatusText.setText("Thinking...");
+        executor.execute(() -> {
+            try {
+                URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + URLEncoder.encode(apiKey, "UTF-8"));
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+                String sys = who.equals("maya")
+                    ? "You are MAYA, a loving, caring AI assistant. Reply concisely in 1-2 sentences in Hinglish."
+                    : "You are ULTRON, a strict, work-focused AI assistant. Reply concisely in 1-2 sentences in Hinglish.";
+                JSONObject body = new JSONObject();
+                body.put("system_instruction", new JSONObject().put("parts", new JSONArray().put(new JSONObject().put("text", sys))));
+                body.put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", new JSONArray().put(new JSONObject().put("text", cmd)))));
+                try (OutputStream os = conn.getOutputStream()) { os.write(body.toString().getBytes("UTF-8")); }
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                JSONObject resp = new JSONObject(sb.toString());
+                String reply = resp.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+                mainHandler.post(() -> speakAndShow(reply, who));
+            } catch (Exception e) {
+                mainHandler.post(() -> speakAndShow("Network ya API key check karein.", who));
+            }
+        });
+    }
+
+    private void speakAndShow(String text, String who) {
+        hudStatusText.setText(text);
+        if (tts != null) {
+            tts.setPitch(who.equals("maya") ? 1.15f : 0.85f);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "overlay_tts");
+        }
+        mainHandler.postDelayed(() -> miniHudPill.setVisibility(View.GONE), 7000);
+    }
+
+    private void openPackage(String pkg) {
+        try {
+            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
+        } catch (Exception ignored) {}
+    }
+
+    private void openUri(String uri) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception ignored) {}
     }
 
     private void startForegroundNotif() {
         String channelId = "maya_ultron_overlay";
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(channelId, "Maya & Ultron Core", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(channelId, "Maya & Ultron Live Core", NotificationManager.IMPORTANCE_LOW);
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
             Notification n = new Notification.Builder(this, channelId)
-                .setContentTitle("Maya & Ultron Core Active")
-                .setContentText("Tap floating blue core anytime")
+                .setContentTitle("Maya & Ultron Live Core")
+                .setContentText("Tap floating blue core anytime to speak")
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .build();
             startForeground(101, n);
         } else {
             Notification n = new Notification.Builder(this)
-                .setContentTitle("Maya & Ultron Core Active")
+                .setContentTitle("Maya & Ultron Live Core")
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .build();
             startForeground(101, n);
@@ -113,11 +320,13 @@ public class FloatingCoreService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (floatingOrb != null && windowManager != null) {
-            try { windowManager.removeView(floatingOrb); } catch (Exception ignored) {}
-        }
+        if (floatingOrb != null && windowManager != null) { try { windowManager.removeView(floatingOrb); } catch (Exception ignored) {} }
+        if (miniHudPill != null && windowManager != null) { try { windowManager.removeView(miniHudPill); } catch (Exception ignored) {} }
+        if (speechRecognizer != null) { try { speechRecognizer.destroy(); } catch (Exception ignored) {} }
+        if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) {} }
     }
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
-}
+                    }
+
