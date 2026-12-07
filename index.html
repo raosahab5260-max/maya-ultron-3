@@ -7,6 +7,7 @@
   <title>MAYA &amp; ULTRON 3.0 — JARVIS Command Center</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -19,21 +20,25 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 50% 18%, rgba(0, 195, 255, 0.28), transparent 48%),
-        radial-gradient(circle at 15% 80%, rgba(37, 99, 235, 0.25), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.18), transparent 42%),
-        linear-gradient(180deg, #020b24 0%, #04153b 55%, #01081a 100%);
+        radial-gradient(ellipse at 50% 0%, rgba(0, 229, 255, 0.34) 0%, transparent 55%),
+        radial-gradient(circle at 12% 75%, rgba(59, 130, 246, 0.30) 0%, transparent 45%),
+        radial-gradient(circle at 88% 70%, rgba(139, 92, 246, 0.26) 0%, transparent 45%),
+        linear-gradient(180deg, #010718 0%, #041642 48%, #020a24 100%);
       color: #e0f2fe;
       min-height: 100vh;
       overflow-x: hidden;
     }
     .font-hud { font-family: 'Orbitron', 'Inter', sans-serif; }
     .hud-panel {
-      background: var(--panel-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.10), inset 0 1px 0 rgba(0, 240, 255, 0.12);
+      background: linear-gradient(160deg, rgba(7, 24, 62, 0.88) 0%, rgba(3, 11, 30, 0.92) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 255, 0.10), inset 0 1px 0 rgba(125, 211, 252, 0.18);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-panel:hover {
+      border-color: rgba(0, 229, 255, 0.50);
     }
     .hud-panel-maya {
       border-color: rgba(236, 72, 153, 0.35);
@@ -41,9 +46,10 @@
     }
     .hud-grid-bg {
       background-image:
-        linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
-      background-size: 28px 28px;
+        radial-gradient(rgba(0, 229, 255, 0.18) 1px, transparent 1px),
+        linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
     }
     .scrollbar-thin::-webkit-scrollbar { width: 4px; height: 4px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.3); border-radius: 9999px; }
@@ -136,6 +142,17 @@
     body.force-jarvis-hud #hdrAiStatusText,
     body.force-jarvis-hud #hdrProfileName { display: inline !important; }
     body.force-jarvis-hud footer { bottom: 6px !important; }
+    body.theme-iron {
+      background: radial-gradient(circle at 50% 20%, rgba(239, 68, 68, 0.25), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.20), transparent 40%),
+                  linear-gradient(180deg, #1a0404 0%, #2b0909 55%, #0d0202 100%) !important;
+    }
+    body.theme-iron .hud-panel { border-color: rgba(245, 158, 11, 0.45) !important; background: rgba(28, 8, 8, 0.85) !important; }
+    body.theme-matrix {
+      background: radial-gradient(circle at 50% 20%, rgba(16, 185, 129, 0.22), transparent 45%),
+                  linear-gradient(180deg, #01180b 0%, #022914 55%, #000c05 100%) !important;
+    }
+    body.theme-matrix .hud-panel { border-color: rgba(16, 185, 129, 0.45) !important; background: rgba(2, 22, 11, 0.86) !important; }
     /* Futuristic HUD Corner Brackets */
     .hud-panel { position: relative; }
     .hud-panel::before {
@@ -151,7 +168,15 @@
   </style>
 </head>
 <body class="hud-grid-bg flex flex-col min-h-screen">
-  <canvas id="bgParticlesCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+  <!-- JARVIS 1.4s BOOT-UP HOLOGRAM SPLASH -->
+  <div id="jarvisBootOverlay" class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#01081a] transition-opacity duration-500">
+    <div class="w-24 h-24 rounded-full border-2 border-cyan-400/80 border-t-transparent animate-spin flex items-center justify-center shadow-[0_0_40px_rgba(0,229,255,0.45)]">
+      <div class="w-14 h-14 rounded-full border-2 border-purple-400/70 border-b-transparent animate-spin"></div>
+    </div>
+    <div class="font-hud text-base font-extrabold tracking-[0.25em] text-cyan-200 mt-5">MAYA &amp; ULTRON 3.0</div>
+    <div class="text-[11px] text-cyan-400/80 tracking-widest mt-1">INITIALIZING NEURAL CORE...</div>
+  </div>
+  <canvas id="bgParticlesCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-85"></canvas>
 
   <!-- FLOATING GLOWING MINI-CORE ORB (Tap anytime for quick voice command) -->
   <button type="button" onclick="openLiveOverlay()" id="floatingMiniCore" class="fixed right-3 bottom-20 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400/35 to-blue-600/45 border-2 border-cyan-300/80 shadow-[0_0_24px_rgba(0,229,255,0.65)] flex items-center justify-center animate-pulse hover:scale-110 transition" title="Quick AI Core">
@@ -160,10 +185,10 @@
 
 
 
-  <!-- TOP TELEMETRY BAR -->
-  <header class="sticky top-0 z-40 hud-panel border-b border-cyan-500/25 px-3 py-2 md:px-5">
-    <div class="max-w-[1560px] mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
+  <!-- TOP TELEMETRY BAR (Horizontally swipeable on narrow mobile screens) -->
+  <header class="sticky top-0 z-40 hud-panel border-b border-cyan-500/25 px-3 py-2 md:px-5 overflow-x-auto scrollbar-thin">
+    <div class="max-w-[1560px] mx-auto flex items-center justify-between gap-2 min-w-max sm:min-w-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg border border-cyan-500/30 text-cyan-300" title="Menu">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
@@ -186,7 +211,7 @@
       </div>
 
       <!-- Right Controls -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
         <div class="hidden sm:flex items-center bg-slate-950/80 border border-cyan-500/25 rounded-lg px-2.5 py-1">
           <i data-lucide="search" class="w-3.5 h-3.5 text-cyan-400 mr-1.5"></i>
           <input id="quickSearchInput" type="text" placeholder="Search tasks or memory..." oninput="handleQuickSearch(this.value)" class="bg-transparent text-xs text-slate-200 focus:outline-none w-36" />
@@ -194,10 +219,14 @@
         <button onclick="navigateTo('brain')" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-cyan-300" title="Neural Chat">
           <i data-lucide="message-square" class="w-4 h-4"></i>
         </button>
+        <span id="hdrStreakBadge" class="px-2 py-1 rounded-lg bg-orange-500/15 border border-orange-400/40 text-[10px] font-bold text-orange-300 shrink-0" title="Daily Usage Streak">🔥 <span id="hdrStreakCount">1</span>d</span>
         <button onclick="openSubscriptionModal()" id="hdrPlanBadge" class="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500/20 to-purple-500/20 border border-amber-400/50 text-[10px] font-hud font-bold text-amber-200 hidden sm:inline-flex items-center gap-1" title="Plan &amp; Subscription">
           <i data-lucide="crown" class="w-3 h-3 text-amber-300"></i> <span id="hdrPlanText">OWNER FREE</span>
         </button>
-        <button onclick="toggleSfx()" id="hdrSfxBtn" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-cyan-300" title="HUD Sound Effects ON/OFF">
+        <button onclick="cycleHudTheme()" id="hdrThemeBtn" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-amber-300" title="Switch Theme (Blue / Iron-Red / Matrix)">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleSfx()"  id="hdrSfxBtn" class="p-1.5 rounded-lg border border-cyan-500/25 hover:border-cyan-400 text-cyan-300" title="HUD Sound Effects ON/OFF">
           <i data-lucide="zap" class="w-4 h-4"></i>
         </button>
         <button onclick="toggleLandscapeHud()"  id="hdrRotateBtn" class="p-1.5 rounded-lg border border-cyan-500/30 hover:border-cyan-400 text-cyan-300" title="Rotate / JARVIS Landscape Mode">
@@ -261,7 +290,28 @@
           </button>
           <button data-tab="games" onclick="navigateTo('games')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
             <span class="flex items-center gap-2"><i data-lucide="gamepad-2" class="w-4 h-4"></i> 9. Offline Games</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">3</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">4</span>
+          </button>
+          <button data-tab="music" onclick="navigateTo('music')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="music" class="w-4 h-4"></i> 10. Music Hub</span>
+            <span id="sideMusicBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300">0/10</span>
+          </button>
+          <button data-tab="vault" onclick="navigateTo('vault')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4"></i> 11. Vault &amp; Cards</span>
+          </button>
+          <button data-tab="study" onclick="navigateTo('study')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4"></i> 12. Study Arena</span>
+            <span id="sideStudyXpBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">0 XP</span>
+          </button>
+          <button data-tab="family" onclick="navigateTo('family')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> 13. Family &amp; Pro</span>
+          </button>
+          <button data-tab="utils" onclick="navigateTo('utils')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="wrench" class="w-4 h-4"></i> 14. Cyber Utilities</span>
+          </button>
+          <button data-tab="lab" onclick="navigateTo('lab')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="atom" class="w-4 h-4"></i> 15. Unique AI Lab</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">NEW</span>
           </button>
         </nav>
       </div>
@@ -339,6 +389,7 @@
               <div class="text-[11px] font-hud tracking-[0.25em] text-cyan-400/90 mt-1">AI CORE v3.0</div>
               <div id="activeCoreSubtitle" class="text-[10px] text-slate-300 mt-1 bg-slate-950/70 px-3 py-0.5 rounded-full border border-cyan-500/30">Hindi • English • Hinglish</div>
             </div>
+            <canvas id="cyberEqCanvas" width="220" height="24" class="w-44 h-6 z-10 mb-1"></canvas>
             <div class="flex flex-wrap justify-center gap-2 mt-1 z-10">
               <button onclick="toggleVoiceListening()" id="dashMicBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-xs font-semibold text-cyan-200 flex items-center gap-1.5">
                 <i data-lucide="mic" class="w-3.5 h-3.5"></i> <span id="micBtnLabel">Speak</span>
@@ -401,20 +452,28 @@
           <!-- Mission Timeline -->
           <div class="lg:col-span-4 jarvis-col-4 hud-panel rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">MISSION TIMELINE</span>
+              <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">MISSION &amp; DAILY SPARK</span>
               <button onclick="navigateTo('tasks')" class="text-[10px] text-cyan-400 hover:underline">View All</button>
             </div>
+            <div id="dashDailySpark" onclick="speakDailySpark()" class="cursor-pointer bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/25 rounded-xl p-2 text-[11px] text-cyan-100">Loading daily quote...</div>
             <div id="dashTimelineList" class="space-y-2 text-xs"></div>
           </div>
 
           <!-- Quick Commands -->
-          <div class="lg:col-span-2 jarvis-col-2 hud-panel rounded-2xl p-3.5 space-y-2">
+          <div class="lg:col-span-2 jarvis-col-2 hud-panel rounded-2xl p-3 space-y-1.5">
             <span class="font-hud text-xs font-bold tracking-wider text-cyan-300 block">QUICK COMMANDS</span>
-            <button onclick="navigateTo('tasks')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">+ New Task</button>
-            <button onclick="navigateTo('brain')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">Start Neural Chat</button>
-            <button onclick="previewVoice(state.activeAssistant)" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">Test Assistant Voice</button>
-            <button onclick="navigateTo('deploy')" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 hover:border-cyan-400 text-[11px] text-left">API Key Vault</button>
-            <button onclick="enableSystemFloatingCore()" class="w-full py-1.5 px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-[11px] text-cyan-200 text-left font-semibold">Floating Core (All Apps)</button>
+            <div id="weatherRadarBox" onclick="fetchLiveWeather()" class="cursor-pointer bg-slate-950/80 border border-cyan-500/30 rounded-lg px-2 py-1.5 text-[10px] flex items-center justify-between">
+              <span id="weatherDescText" class="text-slate-400 truncate">Weather</span>
+              <span id="weatherTempText" class="text-cyan-300 font-bold">--°C</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <button onclick="speakMorningBriefing()" class="py-1 px-1.5 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] text-purple-200 font-semibold">Briefing</button>
+              <button onclick="navigateTo('tasks')" class="py-1 px-1.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 text-[10px]">+ Task</button>
+              <button onclick="navigateTo('brain')" class="py-1 px-1.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 text-[10px]">AI Chat</button>
+              <button onclick="previewVoice(state.activeAssistant)" class="py-1 px-1.5 rounded-lg bg-slate-950/80 border border-cyan-500/25 text-[10px]">Voice</button>
+              <button onclick="enableSystemFloatingCore()" class="py-1 px-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-[10px] text-cyan-200 font-semibold">Core ON</button>
+              <button onclick="disableSystemFloatingCore()" class="py-1 px-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[10px] text-rose-200 font-semibold">Core OFF</button>
+            </div>
           </div>
         </div>
 
@@ -422,7 +481,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 jarvis-row-3">
           <!-- System Monitor Rings -->
           <div class="lg:col-span-4 jarvis-col-4 hud-panel rounded-2xl p-3.5 space-y-2">
-            <span class="font-hud text-xs font-bold tracking-wider text-cyan-300 block">SYSTEM MONITOR</span>
+            <div class="flex items-center justify-between">
+              <span class="font-hud text-xs font-bold tracking-wider text-cyan-300">SYSTEM MONITOR</span>
+              <span id="liveTelemetryBadge" class="text-[10px] text-emerald-300 font-semibold">NET: ONLINE</span>
+            </div>
             <div class="grid grid-cols-3 gap-2 text-center pt-1">
               <div class="bg-slate-950/70 border border-cyan-500/20 rounded-xl p-2.5">
                 <div id="ringTaskPct" class="font-hud text-lg font-bold text-cyan-300">0%</div>
@@ -474,7 +536,7 @@
             </div>
           </div>
           <form onsubmit="addTask(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-            <input id="taskTitleInput" type="text" required placeholder="e.g., Prepare daily briefing or check YouTube channel..." class="md:col-span-5 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-400" />
+            <input id="taskTitleInput" type="text" spellcheck="true" autocorrect="on" autocapitalize="sentences" required placeholder="e.g., Prepare daily briefing or check YouTube channel..." class="md:col-span-5 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-400" />
             <select id="taskCategoryInput" class="md:col-span-2 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
               <option value="Daily Briefing">Daily Briefing</option>
               <option value="YouTube">YouTube Channel</option>
@@ -492,6 +554,32 @@
             </label>
             <button type="submit" class="md:col-span-1 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl px-3 py-2 text-xs">+ Add</button>
           </form>
+          <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-hud text-xs font-bold text-cyan-300">ULTRON POMODORO FOCUS TIMER</div>
+              <div class="text-[11px] text-slate-400">25-min deep work session with voice alert</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="pomoDisplay" class="font-hud text-lg font-extrabold text-amber-300 px-2">25:00</span>
+              <button type="button" onclick="togglePomodoro()" id="pomoStartBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-xs text-cyan-200 font-semibold">Start</button>
+              <button type="button" onclick="resetPomodoro()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Reset</button>
+            </div>
+          </div>
+          <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-hud text-xs font-bold text-emerald-300">AI EXPENSE &amp; HISAB-KITAB</div>
+                <div class="text-[11px] text-slate-400">Type here or tell Maya: "150 rupye chai par kharch kiye"</div>
+              </div>
+              <div class="font-hud text-sm font-extrabold text-emerald-300">Total: ₹<span id="expenseTotalVal">0</span></div>
+            </div>
+            <form onsubmit="addExpenseForm(event)" class="flex flex-wrap gap-2">
+              <input id="expAmountInput" type="number" min="1" required placeholder="₹ Amount" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+              <input id="expNoteInput" type="text" required placeholder="Kahan kharch kiye? (e.g. Chai, Petrol)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-xs text-emerald-200 font-semibold">+ Add</button>
+            </form>
+            <div id="expenseListBox" class="space-y-1 max-h-28 overflow-y-auto scrollbar-thin text-xs"></div>
+          </div>
           <div id="taskListContainer" class="space-y-2"></div>
         </div>
       </section>
@@ -577,6 +665,23 @@
               </div>
             </div>
           </div>
+          <div class="lg:col-span-2 hud-panel rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-hud text-sm font-bold text-cyan-300">CYBER VOICE CHANGER</h3>
+                <p class="text-[11px] text-slate-400">Record your voice &amp; replay with Ultron Robot, Deep, High, or Echo FX</p>
+              </div>
+              <select id="vcEffectSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="robot">Ultron Deep Robot (0.72x)</option>
+                <option value="high">High Pitch (1.45x)</option>
+                <option value="normal">Normal (1.0x)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleVoiceChangerRec()" id="vcRecBtn" class="px-4 py-2 rounded-xl bg-rose-500/25 border border-rose-400/50 text-xs font-semibold text-rose-200">Record Voice</button>
+              <button type="button" onclick="playRecordedVoiceFx()" id="vcPlayBtn" class="px-4 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-200">Play with FX</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -593,15 +698,21 @@
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> <span id="chatTtsLabel">Voice Reply: ON</span>
               </button>
               <button onclick="testAiConnection()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200">Test AI</button>
+              <button onclick="exportChatTxt()" class="px-3 py-1.5 rounded-xl bg-purple-500/20 border border-purple-400/40 text-xs text-purple-200">Export .TXT</button>
               <button onclick="clearCurrentChat()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300">Clear</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[10px]">
             <button type="button" onclick="useAiTemplate('Write clean code for: ')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-200">Code Writer</button>
+            <button type="button" onclick="useAiTemplate('Generate AI image of: ')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200">AI Image Gen</button>
+            <button type="button" onclick="useAiTemplate('AUTONOMOUS CODE REFACTOR: Audit this code for bugs, security issues, and performance, then provide the clean refactored version:\n')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200">Auto Code Refactor</button>
             <button type="button" onclick="useAiTemplate('Summarize this clearly in bullet points: ')" class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-200">Summarizer</button>
             <button type="button" onclick="useAiTemplate('Write a viral YouTube video script in Hinglish on: ')" class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-200">YT Script</button>
             <button type="button" onclick="useAiTemplate('Create a smart time-table and daily plan for: ')" class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-200">Daily Planner</button>
             <button type="button" onclick="useAiTemplate('Translate this between Hindi and English: ')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-200">HI-EN Translate</button>
+            <button type="button" onclick="quickFunPrompt('Tell me a super funny Hindi/Hinglish joke!')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200">Joke</button>
+            <button type="button" onclick="quickFunPrompt('Sunao ek dil chhoone wali Hindi Shayari!')" class="px-2.5 py-1 rounded-lg bg-pink-500/20 border border-pink-400/40 text-pink-200">Shayari</button>
+            <button type="button" onclick="quickFunPrompt('Tell me a short exciting suspense story in Hinglish!')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200">Story</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/70 border border-purple-500/25 rounded-xl p-2 text-[11px]">
             <span class="text-slate-400 font-semibold mr-1">Mood / Feeling:</span>
@@ -633,7 +744,7 @@
             <button type="button" onclick="toggleVoiceListening()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-cyan-300 shrink-0" title="Voice Input">
               <i data-lucide="mic" class="w-4 h-4"></i>
             </button>
-            <input id="chatInput" type="text" placeholder="Ask anything, or upload photo/video..." class="flex-1 min-w-0 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400" />
+            <textarea id="chatInput" rows="1" spellcheck="true" autocorrect="on" autocomplete="on" autocapitalize="sentences" enterkeyhint="send" placeholder="Ask anything, or upload photo/video..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChatMessage();}" class="flex-1 min-w-0 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm resize-none focus:outline-none focus:border-cyan-400"></textarea>
             <button type="submit" id="sendChatBtn" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0">
               <span>Send</span> <i data-lucide="send" class="w-3.5 h-3.5"></i>
             </button>
@@ -721,11 +832,11 @@
             </label>
             <div class="flex items-center gap-2">
               <button type="button" onclick="exportBackupJson()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[10px] text-cyan-200">Backup JSON</button>
-              <span class="text-[11px] text-emerald-300">Privacy Guard</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">SYNC: REAL-TIME</span>
             </div>
           </div>
           <form onsubmit="addMemoryRecord(event)" class="flex flex-col sm:flex-row gap-2">
-            <input id="memoryContentInput" type="text" required placeholder="Save a preference or project note..." class="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="memoryContentInput" type="text" spellcheck="true" autocorrect="on" autocapitalize="sentences" required placeholder="Save a preference or project note..." class="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
             <select id="memoryCatInput" class="bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
               <option value="preference">Preference</option>
               <option value="project">Project</option>
@@ -754,7 +865,10 @@
                 <button onclick="triggerWakeGreeting('ultron')" class="py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-xs font-semibold">Test "Hey Ultron"</button>
               </div>
               <button onclick="toggleVoiceListening()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-semibold">Manual Voice Activation</button>
-              <button onclick="enableSystemFloatingCore()" class="w-full py-2.5 rounded-xl bg-blue-600/30 border border-cyan-400/60 text-cyan-100 text-xs font-semibold">Enable Floating Blue Core Over All Apps</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="enableSystemFloatingCore()" class="py-2.5 rounded-xl bg-blue-600/30 border border-cyan-400/60 text-cyan-100 text-xs font-semibold">Enable Blue Core</button>
+                <button onclick="disableSystemFloatingCore()" class="py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-semibold">Disable Blue Core</button>
+              </div>
             </div>
             <div class="bg-slate-950/70 border border-amber-500/30 rounded-xl p-4 space-y-2 text-xs text-slate-300">
               <div class="font-semibold text-amber-300">Android Background &amp; Battery Rules</div>
@@ -781,12 +895,12 @@
               <div class="bg-slate-950/80 border border-purple-500/30 rounded-xl p-3 space-y-1.5 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="font-bold text-white">MAYA &amp; ULTRON PRO (Public Users)</span>
-                  <span class="font-hud text-sm font-extrabold text-amber-300">₹299 / month</span>
+                  <span class="font-hud text-sm font-extrabold text-amber-300">₹99 / month</span>
                 </div>
-                <p class="text-[11px] text-slate-400">Includes Dual AI, Live Orb Mode, Photo/Video AI, Custom Voices &amp; Memory. For Google Play Store publishing, connect Google Play Billing Library to process real ₹299/mo payments.</p>
+                <p class="text-[11px] text-slate-400">Includes Dual AI, Live Orb Mode, Photo/Video AI, Custom Voices &amp; Memory. For Google Play Store publishing, connect Google Play Billing Library to process real ₹99/mo payments.</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="openSubscriptionModal()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 text-white text-xs font-semibold">Upgrade to PRO — ₹299 / month</button>
+                <button type="button" onclick="openSubscriptionModal()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 text-white text-xs font-semibold">Upgrade to PRO — ₹99 / month</button>
               </div>
             </div>
             <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-2 text-xs text-slate-300">
@@ -810,7 +924,31 @@
               <button type="button" onclick="selectGame('car')" id="tabGameCar" class="px-3 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-200">1. Cyber Car</button>
               <button type="button" onclick="selectGame('space')" id="tabGameSpace" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">2. Space Blaster</button>
               <button type="button" onclick="selectGame('snake')" id="tabGameSnake" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">3. Neon Snake</button>
+              <button type="button" onclick="selectGame('quiz')" id="tabGameQuiz" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">4. Cyber Quiz</button>
             </div>
+          </div>
+          <!-- Offline Ambient Focus Sound Player -->
+          <div class="bg-slate-950/80 border border-purple-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-hud text-xs font-bold text-purple-300">OFFLINE AMBIENT FOCUS SYNTH</div>
+              <div class="text-[11px] text-slate-400">Relaxing sci-fi pad &amp; rain-noise beats (zero internet needed)</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="ambientModeSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs">
+                <option value="space">Deep Space</option>
+                <option value="lofi">Cyber Drone</option>
+              </select>
+              <button type="button" onclick="toggleAmbientMusic()" id="ambientPlayBtn" class="px-3 py-1.5 rounded-lg bg-purple-500/25 border border-purple-400/50 text-xs font-semibold text-purple-200">Play Focus Beat</button>
+            </div>
+          </div>
+          <!-- Rapid-Fire Quiz Panel (hidden unless 4. Cyber Quiz selected) -->
+          <div id="cyberQuizBox" class="hidden bg-slate-950/85 border border-cyan-500/35 rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-hud text-cyan-300 font-bold">RAPID-FIRE CYBER QUIZ</span>
+              <span id="quizScoreText" class="font-hud text-amber-300 font-bold">SCORE: 0</span>
+            </div>
+            <div id="quizQuestionText" class="text-sm text-white font-medium">Loading question...</div>
+            <div id="quizOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
           <div class="flex flex-col items-center gap-3">
@@ -826,6 +964,422 @@
               <button type="button" onclick="gameInput('down')" id="btnGameDown" class="hidden px-5 py-3 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-200 font-bold text-sm">DOWN</button>
               <button type="button" onclick="gameInput('right')" class="px-5 py-3 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-200 font-bold text-sm">RIGHT</button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 10. MUSIC HUB & PLAYLIST BUILDER ================= -->
+      <section id="sec-music" class="section-panel hidden space-y-4">
+        <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-hud text-base font-bold text-pink-300">10. CYBER MUSIC HUB &amp; PLAYLIST</h2>
+              <p class="text-xs text-slate-400">Bollywood, Romantic, Love &amp; Party vibes • 10 Songs Free in My Playlist</p>
+            </div>
+            <span id="playlistQuotaBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 font-semibold">0 / 10 Free Songs</span>
+          </div>
+
+          <!-- Quick Bollywood / Romantic / Love / Enjoy Mood Channels -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <button type="button" onclick="playMoodStation('Bollywood Hits')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-400/40 text-pink-200 font-semibold">Bollywood Hits</button>
+            <button type="button" onclick="playMoodStation('Romantic Hindi Songs')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-500/20 to-pink-500/20 border border-rose-400/40 text-rose-200 font-semibold">Romantic Vibes</button>
+            <button type="button" onclick="playMoodStation('Hindi Love Songs')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/40 text-purple-200 font-semibold">Love Mashup</button>
+            <button type="button" onclick="playMoodStation('Bollywood Party Dance Songs')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Enjoy / Party</button>
+          </div>
+
+          <!-- Built-In Audio Player -->
+          <div class="bg-slate-950/85 border border-cyan-500/35 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="nowPlayingTitle" class="font-semibold text-cyan-200 truncate">Select or add a song to play</span>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="prevPlaylistTrack()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Prev</button>
+                <button type="button" onclick="nextPlaylistTrack()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Next</button>
+                <button type="button" onclick="stopBuiltinSynth()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200">Stop</button>
+              </div>
+            </div>
+            <audio id="musicAudioPlayer" controls class="w-full h-9" onended="nextPlaylistTrack()"></audio>
+          </div>
+
+          <!-- Add Song to Personal Playlist (From Phone Storage or Audio URL) -->
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-200">Add Songs to Your Playlist (10 Free • ₹29 Unlimited)</div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="localAudioFilesInput" type="file" accept="audio/*" multiple onchange="addLocalSongs(event)" class="hidden" />
+              <button type="button" onclick="document.getElementById('localAudioFilesInput').click()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-xs font-semibold text-cyan-200">+ Pick Songs from Phone</button>
+              <select id="songMoodSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                <option value="Bollywood">Bollywood</option>
+                <option value="Romantic">Romantic</option>
+                <option value="Love">Love</option>
+                <option value="Enjoy">Enjoy / Party</option>
+              </select>
+            </div>
+            <form onsubmit="addUrlSong(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="songTitleInput" type="text" required placeholder="Song Name (e.g. Kesariya)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs" />
+              <input id="songUrlInput" type="url" required placeholder="Audio MP3 URL (https://...)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-semibold">+ Add Song</button>
+            </form>
+          </div>
+
+          <div id="playlistItemsBox" class="space-y-1.5 max-h-56 overflow-y-auto scrollbar-thin"></div>
+        </div>
+      </section>
+
+      <!-- ================= 11. SECRET VAULT & STUDY FLASHCARDS ================= -->
+      <section id="sec-vault" class="section-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- PIN-Locked Secret Diary Vault -->
+          <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-hud text-base font-bold text-amber-300">11. PIN-LOCKED SECRET VAULT</h2>
+                <p class="text-xs text-slate-400">Private diary &amp; secret notes protected by your 4-digit PIN</p>
+              </div>
+              <button type="button" onclick="lockVault()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-300">Lock</button>
+            </div>
+            <div id="vaultLockedView" class="bg-slate-950/80 border border-amber-500/30 rounded-xl p-4 space-y-2.5 text-center">
+              <div id="vaultPinPrompt" class="text-xs text-amber-200 font-semibold">Enter 4-digit PIN to unlock (or create new PIN)</div>
+              <input id="vaultPinInput" type="password" maxlength="6" placeholder="4-digit PIN" class="w-40 mx-auto bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-center text-sm tracking-widest" />
+              <div>
+                <button type="button" onclick="unlockVault()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Unlock / Set PIN</button>
+              </div>
+            </div>
+            <div id="vaultUnlockedView" class="hidden space-y-2.5">
+              <form onsubmit="addVaultNote(event)" class="flex gap-2">
+                <input id="vaultNoteInput" type="text" required placeholder="Write a private diary note..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Save</button>
+              </form>
+              <div id="vaultNotesList" class="space-y-1.5 max-h-52 overflow-y-auto scrollbar-thin"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Study Flashcards -->
+          <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-3">
+            <div>
+              <h2 class="font-hud text-base font-bold text-cyan-300">AI STUDY FLASHCARDS</h2>
+              <p class="text-xs text-slate-400">Tap the card to flip between Question &amp; Answer</p>
+            </div>
+            <div onclick="flipFlashcard()" class="cursor-pointer bg-gradient-to-br from-cyan-500/15 to-purple-500/15 border border-cyan-400/50 rounded-2xl p-6 min-h-[130px] flex flex-col items-center justify-center text-center transition hover:scale-[1.01]">
+              <div id="fcSideLabel" class="text-[10px] font-hud text-cyan-300 mb-1">QUESTION (TAP TO FLIP)</div>
+              <div id="fcCardText" class="text-sm font-semibold text-white">Loading...</div>
+            </div>
+            <div class="flex justify-between items-center">
+              <button type="button" onclick="prevFlashcard()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs">Prev</button>
+              <span id="fcCounter" class="text-xs text-slate-400">1 / 3</span>
+              <button type="button" onclick="nextFlashcard()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs">Next</button>
+            </div>
+            <form onsubmit="addFlashcard(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+              <input id="fcQInput" type="text" required placeholder="Question..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+              <div class="flex gap-1.5">
+                <input id="fcAInput" type="text" required placeholder="Answer..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-xs text-cyan-200">+ Add</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 12. STUDENT STUDY + ENTERTAINMENT ARENA ================= -->
+      <section id="sec-study" class="section-panel hidden space-y-4">
+        <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-hud text-base font-bold text-cyan-300">12. STUDENT STUDY &amp; FUN ARENA</h2>
+              <p class="text-xs text-slate-400">School, College &amp; Competitive Exams — Padhai + Entertainment ek saath!</p>
+            </div>
+            <div class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-hud font-bold text-amber-300">
+              <span id="studyXpDisplay">0 XP</span> • <span id="studyRankDisplay">Rookie</span>
+            </div>
+          </div>
+
+          <!-- Class/Level & Subject Selector -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-400">Your Class / Exam</label>
+              <select id="studyLevelSelect" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="School (6th-12th)">School (6th - 12th)</option>
+                <option value="College (B.Tech / B.Sc / Pharmacy / BA)">College (Degree / Tech / Pharmacy)</option>
+                <option value="Competitive Exams (UPSC / SSC / NEET / JEE)">Competitive (UPSC / SSC / NEET / JEE)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Subject</label>
+              <select id="studySubjectSelect" onchange="loadSubjectQuiz()" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <option value="Science">Science (Physics / Chem / Bio)</option>
+                <option value="Maths">Maths &amp; Formulas</option>
+                <option value="Coding">Coding &amp; Computer</option>
+                <option value="GK">History &amp; General Knowledge</option>
+                <option value="English">English &amp; Grammar</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Topic Name</label>
+              <input id="studyTopicInput" type="text" placeholder="e.g. Newton Laws, Organic Chem, Loops..." class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <!-- Fun AI Study Modes -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="launchStudyAi('story')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-400/40 text-xs font-semibold text-pink-200">Kahani Style me Samjhao</button>
+            <button type="button" onclick="launchStudyAi('notes')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-400/40 text-xs font-semibold text-cyan-200">Short Exam Notes + Formulas</button>
+            <button type="button" onclick="launchStudyAi('trick')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-400/40 text-xs font-semibold text-emerald-200">Funny Memory Tricks</button>
+          </div>
+
+          <!-- Interactive Subject Quiz Game (Offline + XP Rewards) -->
+          <div class="bg-slate-950/80 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-hud font-bold text-cyan-300">SUBJECT CHALLENGE QUIZ (+15 XP)</span>
+              <span id="studySubjBadge" class="text-[11px] text-purple-300 font-semibold">Science</span>
+            </div>
+            <div id="studyQuizQ" class="text-sm font-medium text-white">Loading question...</div>
+            <div id="studyQuizOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 13. KIDS, OFFICE & HOME HUB ================= -->
+      <section id="sec-family" class="section-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- 1. Kids Magic Drawing Board & Stories -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-pink-300">KIDS DRAWING &amp; STORIES</h3>
+              <p class="text-[11px] text-slate-400">Neon doodle board + fun stories for kids</p>
+            </div>
+            <canvas id="kidsDrawCanvas" width="280" height="200" class="w-full rounded-xl bg-black border border-pink-400/40 touch-none"></canvas>
+            <div class="flex flex-wrap gap-1.5 items-center text-[10px]">
+              <button type="button" onclick="setDrawColor('#00e5ff')" class="w-6 h-6 rounded-full bg-cyan-400 border border-white/50"></button>
+              <button type="button" onclick="setDrawColor('#ec4899')" class="w-6 h-6 rounded-full bg-pink-500 border border-white/50"></button>
+              <button type="button" onclick="setDrawColor('#facc15')" class="w-6 h-6 rounded-full bg-yellow-400 border border-white/50"></button>
+              <button type="button" onclick="setDrawColor('#34d399')" class="w-6 h-6 rounded-full bg-emerald-400 border border-white/50"></button>
+              <button type="button" onclick="clearKidsCanvas()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 ml-auto">Clear</button>
+              <button type="button" onclick="quickFunPrompt('Tell a fun Panchatantra moral story or paheli riddle for kids in simple Hindi!')" class="px-2.5 py-1 rounded-lg bg-pink-500/25 border border-pink-400/50 text-pink-200">Kids Story</button>
+            </div>
+          </div>
+
+          <!-- 2. Office & Job Pro Kit -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-cyan-300">OFFICE &amp; JOB PRO KIT</h3>
+              <p class="text-[11px] text-slate-400">Instant emails, leave letters &amp; EMI calculator</p>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <button type="button" onclick="useAiTemplate('Write a professional office email for: ')" class="py-2 px-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Office Email</button>
+              <button type="button" onclick="useAiTemplate('Write a formal leave application for: ')" class="py-2 px-2 rounded-xl bg-blue-500/20 border border-blue-400/40 text-blue-200 font-semibold">Leave Letter</button>
+              <button type="button" onclick="useAiTemplate('Write strong resume bullet points for job role: ')" class="py-2 px-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold">Resume Helper</button>
+              <button type="button" onclick="useAiTemplate('Summarize these meeting notes into action items: ')" class="py-2 px-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-semibold">Meeting Notes</button>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-2 text-xs">
+              <div class="font-semibold text-amber-300 text-[11px]">Quick EMI Calculator</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <input id="emiAmt" type="number" placeholder="₹ Loan" value="100000" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px]" />
+                <input id="emiRate" type="number" placeholder="% Rate" value="10" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px]" />
+                <input id="emiMonths" type="number" placeholder="Months" value="12" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px]" />
+              </div>
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="calcEmi()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">Calculate</button>
+                <span id="emiResultText" class="font-hud text-xs text-emerald-300 font-bold">EMI: ₹8,792/mo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Home & Kitchen Helper -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-emerald-300">HOME &amp; KITCHEN HELPER</h3>
+              <p class="text-[11px] text-slate-400">Recipe ideas from ingredients &amp; ration checklist</p>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="kitchenIngInput" type="text" placeholder="Sabzi/Saman (e.g. Aloo, Paneer)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
+              <button type="button" onclick="askKitchenRecipe()" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-xs text-emerald-200 font-semibold">Recipe</button>
+            </div>
+            <form onsubmit="addGrocery(event)" class="flex gap-1.5">
+              <input id="groceryInput" type="text" required placeholder="Add ration/grocery item..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200">+ Add</button>
+            </form>
+            <div id="groceryListBox" class="space-y-1 max-h-32 overflow-y-auto scrollbar-thin text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 14. CYBER UTILITIES (SOCIAL, HEALTH, PASSWORD, CONVERTER) ================= -->
+      <section id="sec-utils" class="section-panel hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 1. Social Media Viral Studio -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-pink-300">SOCIAL MEDIA VIRAL STUDIO</h3>
+              <p class="text-[11px] text-slate-400">1-tap Instagram, YouTube &amp; WhatsApp viral captions</p>
+            </div>
+            <input id="socialTopicInput" type="text" placeholder="Topic (e.g. Attitude, Gym, Travel, Tech)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" onclick="genSocialContent('reel')" class="py-2 rounded-xl bg-pink-500/20 border border-pink-400/40 text-pink-200 font-semibold">Reel Captions</button>
+              <button type="button" onclick="genSocialContent('yt')" class="py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">YT Hashtags</button>
+              <button type="button" onclick="genSocialContent('bio')" class="py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold">VIP Bio</button>
+              <button type="button" onclick="genSocialContent('wa')" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">WA Status</button>
+            </div>
+          </div>
+
+          <!-- 2. Health, Water & BMI Tracker -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-hud text-sm font-bold text-cyan-300">HEALTH, WATER &amp; BMI</h3>
+                <p class="text-[11px] text-slate-400">Daily hydration &amp; fitness check</p>
+              </div>
+              <span id="waterCounterBadge" class="font-hud text-xs font-bold text-cyan-200">0 / 8 Glasses</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addWaterGlass()" class="flex-1 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-100">+1 Water Glass</button>
+              <button type="button" onclick="resetWater()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Reset</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800 text-xs">
+              <input id="bmiWeight" type="number" placeholder="Weight (kg)" value="65" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
+              <input id="bmiHeight" type="number" placeholder="Height (cm)" value="170" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
+              <button type="button" onclick="calcBmi()" class="rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-semibold">Check BMI</button>
+            </div>
+            <div id="bmiResultText" class="text-xs text-emerald-300 font-semibold">BMI: 22.5 (Normal)</div>
+          </div>
+
+          <!-- 3. Cyber Password Generator -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-amber-300">CYBER PASSWORD GENERATOR</h3>
+              <p class="text-[11px] text-slate-400">Generate unhackable strong passwords</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="genPassOutput" type="text" readonly placeholder="Tap Generate..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-cyan-200" />
+              <button type="button" onclick="copyGenPass()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">Copy</button>
+            </div>
+            <button type="button" onclick="generateCyberPassword()" class="w-full py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs font-semibold text-amber-200">Generate 14-Char Strong Password</button>
+          </div>
+
+          <!-- 4. Smart Unit & Currency Converter -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-purple-300">SMART UNIT CONVERTER</h3>
+              <p class="text-[11px] text-slate-400">Instant currency, distance, weight &amp; temp</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="convInputVal" type="number" value="10" oninput="runUnitConvert()" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs" />
+              <select id="convModeSelect" onchange="runUnitConvert()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                <option value="usd_inr">USD ($) to INR (₹)</option>
+                <option value="inr_usd">INR (₹) to USD ($)</option>
+                <option value="km_mi">KM to Miles</option>
+                <option value="kg_lb">KG to Pounds</option>
+                <option value="c_f">Celsius (°C) to Fahrenheit (°F)</option>
+              </select>
+            </div>
+            <div id="convResultText" class="font-hud text-sm font-bold text-purple-200">Result: ₹845.00</div>
+          </div>
+
+          <!-- 5. Instant Neon QR Code Generator -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-cyan-300">NEON QR CODE GENERATOR</h3>
+              <p class="text-[11px] text-slate-400">Create scannable QR codes for links, text, or UPI</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="qrTextInput" type="text" placeholder="Enter URL, text or message..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <button type="button" onclick="generateNeonQr()" class="px-3.5 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-200">Create QR</button>
+            </div>
+            <div id="qrOutputBox" class="flex justify-center p-2 bg-white rounded-xl w-fit mx-auto hidden"></div>
+          </div>
+
+          <!-- 6. AI Rashifal & Dream Decoder -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-purple-300">AI RASHIFAL &amp; DREAM DECODER</h3>
+              <p class="text-[11px] text-slate-400">Daily zodiac forecast &amp; dream meaning in Hinglish</p>
+            </div>
+            <div class="flex gap-2">
+              <select id="rashiSelect" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                <option value="Mesh (Aries)">Mesh (Aries)</option>
+                <option value="Vrishabh (Taurus)">Vrishabh (Taurus)</option>
+                <option value="Mithun (Gemini)">Mithun (Gemini)</option>
+                <option value="Kark (Cancer)">Kark (Cancer)</option>
+                <option value="Singh (Leo)">Singh (Leo)</option>
+                <option value="Kanya (Virgo)">Kanya (Virgo)</option>
+                <option value="Tula (Libra)">Tula (Libra)</option>
+                <option value="Vrishchik (Scorpio)">Vrishchik (Scorpio)</option>
+                <option value="Dhanu (Sagittarius)">Dhanu (Sagittarius)</option>
+                <option value="Makar (Capricorn)">Makar (Capricorn)</option>
+                <option value="Kumbh (Aquarius)">Kumbh (Aquarius)</option>
+                <option value="Meen (Pisces)">Meen (Pisces)</option>
+              </select>
+              <button type="button" onclick="askRashifal()" class="px-3.5 py-2 rounded-xl bg-purple-500/25 border border-purple-400/50 text-xs font-semibold text-purple-200">Rashifal</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="dreamInput" type="text" placeholder="Sapna likhein (e.g. Udna, Paani)..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <button type="button" onclick="decodeDream()" class="px-3.5 py-2 rounded-xl bg-pink-500/25 border border-pink-400/50 text-xs font-semibold text-pink-200">Decode</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 15. UNIQUE AI LAB (DEBATE, LIFE SIM, CHAT VIBE, TIME CAPSULE) ================= -->
+      <section id="sec-lab" class="section-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 1. Maya vs Ultron Live Debate Arena -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-amber-300">MAYA vs ULTRON DEBATE ARENA</h3>
+              <p class="text-[11px] text-slate-400">Heart (Maya) vs Brain (Ultron) live battle on any dilemma!</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="debateTopicInput" type="text" placeholder="e.g. Job karein ya Business? / Love vs Arrange" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <button type="button" onclick="startAiDebate()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-cyan-500 text-white text-xs font-bold">Debate!</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="bg-pink-500/10 border border-pink-400/35 rounded-xl p-2.5 space-y-1">
+                <div class="font-bold text-pink-300 text-[11px]">MAYA (Heart Side)</div>
+                <div id="debateMayaText" class="text-slate-200 min-h-[48px]">Enter a topic above to start Maya's argument...</div>
+              </div>
+              <div class="bg-cyan-500/10 border border-cyan-400/35 rounded-xl p-2.5 space-y-1">
+                <div class="font-bold text-cyan-300 text-[11px]">ULTRON (Logic Side)</div>
+                <div id="debateUltronText" class="text-slate-200 min-h-[48px]">Ultron will counter with pure logic...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. AI Life Simulator ("What If?" RPG Game) -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-hud text-sm font-bold text-cyan-300">WHAT-IF? LIFE SIMULATOR</h3>
+                <p class="text-[11px] text-slate-400">Every choice shapes your Money, Happiness &amp; Success</p>
+              </div>
+              <button type="button" onclick="resetLifeSim()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-slate-300">Reset</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="bg-slate-950 border border-emerald-500/30 rounded-lg p-1.5"><div class="text-slate-400">Money</div><div id="simMoney" class="font-hud font-bold text-emerald-300">50</div></div>
+              <div class="bg-slate-950 border border-pink-500/30 rounded-lg p-1.5"><div class="text-slate-400">Happy</div><div id="simHappy" class="font-hud font-bold text-pink-300">50</div></div>
+              <div class="bg-slate-950 border border-cyan-500/30 rounded-lg p-1.5"><div class="text-slate-400">Success</div><div id="simSuccess" class="font-hud font-bold text-cyan-300">50</div></div>
+            </div>
+            <div id="simScenarioBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-100">Loading scenario...</div>
+            <div id="simChoicesBox" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+
+          <!-- 3. WhatsApp Chat Vibe & Mood Analyzer -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-pink-300">CHAT VIBE &amp; MOOD DETECTOR</h3>
+              <p class="text-[11px] text-slate-400">Paste any chat to decode real mood &amp; get smart replies</p>
+            </div>
+            <textarea id="vibeChatInput" rows="3" placeholder="Paste friend/crush/boss chat message here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs"></textarea>
+            <button type="button" onclick="analyzeChatVibe()" class="w-full py-2 rounded-xl bg-pink-500/25 border border-pink-400/50 text-xs font-semibold text-pink-200">Analyze Real Mood &amp; Suggest Reply</button>
+          </div>
+
+          <!-- 4. Future-Self Time Capsule (2031 Letter) -->
+          <div class="hud-panel rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-hud text-sm font-bold text-purple-300">2031 FUTURE TIME CAPSULE</h3>
+              <p class="text-[11px] text-slate-400">Lock a message or dream for your 5-year Future Self</p>
+            </div>
+            <form onsubmit="saveTimeCapsule(event)" class="flex gap-2">
+              <input id="capsuleInput" type="text" required placeholder="Write a message to Future You (2031)..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-purple-500/25 border border-purple-400/50 text-xs font-semibold text-purple-200">Lock 2031</button>
+            </form>
+            <div id="capsuleListBox" class="space-y-1.5 max-h-32 overflow-y-auto scrollbar-thin text-xs"></div>
           </div>
         </div>
       </section>
@@ -919,7 +1473,27 @@
       },
       wake: { ultron: false, maya: false },
       sfxEnabled: true,
-      subscription: { mode: 'public_paywall', priceInr: 299, ownerCode: 'ANSH30', upiId: '8619295709@fam', merchantName: 'Maya Ultron Pro' },
+      hudTheme: 'blue',
+      expenses: [],
+      playlist: [],
+      playlistProUnlocked: false,
+      vaultPin: '',
+      vaultNotes: [],
+      studyXp: 0,
+      waterGlasses: 0,
+      timeCapsules: [],
+      groceries: [
+        { id: 1, name: 'Atta / Rice', done: false },
+        { id: 2, name: 'Milk & Chai Patti', done: false },
+        { id: 3, name: 'Fresh Vegetables', done: false }
+      ],
+      flashcards: [
+        { q: 'What does HTTP stand for?', a: 'HyperText Transfer Protocol' },
+        { q: 'Speed of light in vacuum?', a: 'Approx. 3 × 10^8 m/s' },
+        { q: 'Father of Indian Space Program?', a: 'Dr. Vikram Sarabhai' }
+      ],
+      streak: { count: 1, lastDate: '' },
+      subscription: { mode: 'public_paywall', priceInr: 99, ownerCode: 'ANSH30', upiId: '8619295709@fam', merchantName: 'Maya Ultron Pro' },
       phoneApps: [
         { name: 'WhatsApp', aliases: ['whatsapp', 'whatapp'], url: 'whatsapp://send', pkg: 'com.whatsapp' },
         { name: 'YouTube', aliases: ['youtube', 'yt'], url: 'vnd.youtube://', pkg: 'com.google.android.youtube' },
@@ -975,6 +1549,16 @@
         if (!parsed.moods) parsed.moods = { maya: 'Happy / Caring', ultron: 'Work / Tactical' };
         if (!parsed.chats) parsed.chats = { maya: [], ultron: [], both: [] };
         if (!parsed.chats.both) parsed.chats.both = [];
+        if (!parsed.expenses) parsed.expenses = [];
+        if (!parsed.playlist) parsed.playlist = [];
+        if (!parsed.vaultNotes) parsed.vaultNotes = [];
+        if (typeof parsed.studyXp !== 'number') parsed.studyXp = 0;
+        if (typeof parsed.waterGlasses !== 'number') parsed.waterGlasses = 0;
+        if (!parsed.timeCapsules) parsed.timeCapsules = [];
+        if (!parsed.groceries) parsed.groceries = JSON.parse(JSON.stringify(defaultState.groceries));
+        if (!parsed.flashcards) parsed.flashcards = JSON.parse(JSON.stringify(defaultState.flashcards));
+        parsed.playlist = parsed.playlist.filter(x => !x.builtin);
+        if (!parsed.streak) parsed.streak = { count: 1, lastDate: '' };
         parsed.userProfile = { ...defaultState.userProfile, ...(parsed.userProfile || {}) };
         return parsed;
       } catch (e) { return JSON.parse(JSON.stringify(defaultState)); }
@@ -1175,6 +1759,7 @@
     function setTaskFilter(f) { state.taskFilter = f; renderTasks(); }
     function addTask(e) {
       e.preventDefault();
+      if (!requireSubscription()) return;
       const title = document.getElementById('taskTitleInput').value.trim();
       if (!title) return;
       state.tasks.unshift({
@@ -1189,6 +1774,7 @@
       saveState(); renderTasks(); showToast('Task added');
     }
     function toggleTask(id) {
+      if (!requireSubscription()) return;
       const t = state.tasks.find(x => x.id === id);
       if (!t) return;
       if (!t.completed && t.sensitive) {
@@ -1315,6 +1901,17 @@
     }
     function toggleAutoSpeak() {
       if (!media && text && tryOpenPhoneApp(text)) return;
+      if (!media && text && /(generate ai image|photo banao|image banao|draw an image|create image of)/i.test(text)) {
+        if (!requireSubscription()) return;
+        const promptClean = text.replace(/(generate ai image of:?|photo banao|image banao|draw an image of|create image of)/gi, '').trim() || text;
+        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptClean)}?width=768&height=768&nologo=true`;
+        const w = state.activeAssistant === 'both' ? 'maya' : state.activeAssistant;
+        state.chats[state.activeAssistant].push({ role: 'user', content: text, ts: new Date().toLocaleTimeString() });
+        const rep = w === 'maya' ? `Ye lijiye Boss, "${promptClean}" ki AI image bana di hai!` : `Generated AI visual for "${promptClean}".`;
+        state.chats[state.activeAssistant].push({ role: 'assistant', speaker: w, content: rep, genImgUrl: imgUrl, ts: new Date().toLocaleTimeString() });
+        saveState(); renderChat(); speakText(rep, w);
+        return;
+      }
       const who = state.activeAssistant === 'both' ? 'maya' : state.activeAssistant;
       state.assistants[who].tools.autoSpeak = !state.assistants[who].tools.autoSpeak;
       saveState();
@@ -1331,6 +1928,7 @@
       btn.className = `px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 ${on ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}`;
     }
     function previewVoice(who) {
+      if (!requireSubscription()) return;
       speakText(who === 'maya' ? 'Namaste! Main Maya hoon. Aapki personal AI assistant. Aaj main aapki kya madad karoon?' : 'Ultron online. All systems operational. Aaj ka schedule aur tasks ready hain.', who);
     }
     function speakChatMsg(idx) {
@@ -1498,6 +2096,7 @@
       if (dockLbl) dockLbl.textContent = handsFreeMode ? (isListening ? `LISTENING (${state.assistants[state.activeAssistant].name})` : 'HANDS-FREE ON') : `TALK TO ${state.assistants[state.activeAssistant].name}`; const lot = document.getElementById('liveOrbStateText'); if (lot) lot.textContent = isListening ? 'LISTENING...' : (isSpeakingNow ? 'SPEAKING...' : 'TAP OR SPEAK');
     }
     function triggerWakeGreeting(who) {
+      if (!requireSubscription()) return;
       switchAssistant(who);
       state.assistants[who].tools.autoSpeak = true;
       const name = state.userProfile.name || 'Boss';
@@ -1536,6 +2135,7 @@
       `).join('');
     }
     function launchAppWithReply(appName, who) {
+      if (!requireSubscription()) return;
       const app = (state.phoneApps || []).find(a => a.name.toLowerCase() === appName.toLowerCase());
       if (!app) return false;
       switchAssistant(who);
@@ -1787,6 +2387,8 @@
       const cfg = state.assistants[who === 'both' ? 'maya' : who];
       const userDisplay = text || (media.isVideo ? '[Uploaded Video]' : '[Uploaded Photo]');
       state.chats[who].push({ role: 'user', content: userDisplay, mediaThumb: media && !media.isVideo ? media.dataUrl : null, isVideo: media?.isVideo, ts: new Date().toLocaleTimeString() });
+      if (who !== 'both') autoSyncMemoryFromChat(who, text);
+      if (text) tryLogExpenseFromChat(text);
       saveState(); renderChat();
       if (who === 'both') {
         await runBothMeetingTurn(text, media);
@@ -1863,7 +2465,7 @@
         if (m.role === 'system_err') return `<div class="flex justify-start"><div class="max-w-[88%] bg-amber-500/15 border border-amber-400/40 rounded-xl px-3.5 py-2 text-xs text-amber-200">${escapeHtml(m.content)}</div></div>`;
         const speaker = m.speaker || (who === 'both' ? 'maya' : who);
         const speakerName = state.assistants[speaker]?.name || speaker.toUpperCase();
-        return `<div class="flex justify-start"><div class="max-w-[85%] border ${speaker === 'maya' ? 'border-pink-400/40 bg-pink-500/10' : 'border-cyan-400/40 bg-cyan-500/10'} rounded-2xl px-3.5 py-2 text-xs whitespace-pre-wrap"><div>${escapeHtml(m.content)}</div><div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400"><span>${speakerName} • ${m.ts || ''}</span><button onclick="speakChatMsg(${idx})" class="px-2 py-0.5 rounded bg-slate-900/80 border border-cyan-500/30 text-cyan-300 hover:text-white">Speak</button></div></div></div>`;
+        return `<div class="flex justify-start"><div class="max-w-[85%] border ${speaker === 'maya' ? 'border-pink-400/40 bg-pink-500/10' : 'border-cyan-400/40 bg-cyan-500/10'} rounded-2xl px-3.5 py-2 text-xs whitespace-pre-wrap">${m.genImgUrl ? `<img src="${m.genImgUrl}" class="max-h-56 rounded-xl border border-cyan-400/40 mb-2" /><a href="${m.genImgUrl}" target="_blank" download="maya-ultron-ai.png" class="inline-block mb-1.5 text-[10px] text-cyan-300 underline">Download AI Image</a>` : ''}<div>${escapeHtml(m.content)}</div><div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400"><span>${speakerName} • ${m.ts || ''}</span><button onclick="speakChatMsg(${idx})" class="px-2 py-0.5 rounded bg-slate-900/80 border border-cyan-500/30 text-cyan-300 hover:text-white">Speak</button></div></div></div>`;
       }).join('') : `<div class="text-xs text-slate-400 text-center py-12">${who === 'both' ? '3-Way Meeting Mode: You, Maya &amp; Ultron can discuss together!' : `Chat with ${getActiveLabel(who)} in Hindi, English, or Hinglish.`}</div>`;
       box.scrollTop = box.scrollHeight;
     }
@@ -2081,12 +2683,35 @@
         const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, r = 82;
         ctx.clearRect(0, 0, w, h);
         const isMaya = state.activeAssistant === 'maya';
-        const stroke = isMaya ? 'rgba(236, 72, 153, 0.55)' : 'rgba(34, 211, 238, 0.55)';
+        const curMood = (state.moods && state.moods[state.activeAssistant]) || '';
+        let moodRgb = isMaya ? '236, 72, 153' : '34, 211, 238';
+        if (curMood.includes('Angry') || curMood.includes('Gussa')) moodRgb = '239, 68, 68';
+        else if (curMood.includes('Love')) moodRgb = '251, 113, 133';
+        else if (curMood.includes('Jealous')) moodRgb = '168, 85, 247';
+        else if (curMood.includes('Funny')) moodRgb = '52, 211, 153';
+        const stroke = `rgba(${moodRgb}, 0.65)`;
         ctx.strokeStyle = stroke;
         ctx.lineWidth = 1;
-        // Outer HUD ring
-        ctx.beginPath(); ctx.arc(cx, cy, r + 18, globeAngle, globeAngle + Math.PI * 1.4); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, r + 26, -globeAngle * 1.2, -globeAngle * 1.2 + Math.PI); ctx.stroke();
+        // Soft Radial Core Halo
+        const halo = ctx.createRadialGradient(cx, cy, 10, cx, cy, r + 24);
+        halo.addColorStop(0, `rgba(${moodRgb}, 0.22)`);
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(cx, cy, r + 24, 0, Math.PI * 2); ctx.fill();
+        // Outer HUD Orbital Rings + Radar Ticks
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cx, cy, r + 16, globeAngle, globeAngle + Math.PI * 1.35); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, r + 24, -globeAngle * 1.3, -globeAngle * 1.3 + Math.PI * 0.9); ctx.stroke();
+        ctx.lineWidth = 1;
+        for (let t = 0; t < 36; t++) {
+          const a = (t / 36) * Math.PI * 2 + globeAngle * 0.3;
+          const inner = r + 28;
+          const outer = t % 3 === 0 ? r + 35 : r + 31;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+          ctx.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
+          ctx.stroke();
+        }
         // 3D wireframe dots
         for (let lat = -60; lat <= 60; lat += 20) {
           for (let lon = 0; lon < 360; lon += 20) {
@@ -2096,7 +2721,7 @@
             if (z > -0.2) {
               const x = cx + r * Math.cos(radLat) * Math.sin(radLon);
               const y = cy + r * Math.sin(radLat);
-              ctx.fillStyle = isMaya ? `rgba(244,114,182,${0.25 + z * 0.6})` : `rgba(34,211,238,${0.25 + z * 0.6})`;
+              ctx.fillStyle = `rgba(${moodRgb}, ${0.25 + z * 0.6})`;
               ctx.fillRect(x, y, 2, 2);
             }
           }
@@ -2145,7 +2770,7 @@
       updateClock(); setInterval(updateClock, 1000);
       drawHologram();
       initParticles();
-      updateListeningUI(); updateHeaderProfile(); updatePlanUI();
+      updateListeningUI(); updateHeaderProfile(); updatePlanUI(); applyHudTheme(); fetchLiveWeather(); updateDailyStreak(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); dismissBootSplash();
     };
 
     // ================= SCI-FI SFX, STARFIELD, BACKUP & SUBSCRIPTION =================
@@ -2172,6 +2797,7 @@
       showToast(`HUD Sci-Fi SFX: ${state.sfxEnabled ? 'ON' : 'OFF'}`);
     }
     function useAiTemplate(prefix) {
+      if (!requireSubscription()) return;
       navigateTo('brain');
       const inp = document.getElementById('chatInput');
       inp.value = prefix;
@@ -2200,7 +2826,7 @@
     function updatePlanUI() {
       const sub = state.subscription || { mode: 'public_paywall' };
       const isOwner = sub.mode === 'owner_free';
-      const label = isOwner ? 'PRO ACTIVE' : (sub.mode === 'paid_active' ? 'PRO ACTIVE' : '₹299 / MO');
+      const label = isOwner ? 'PRO ACTIVE' : (sub.mode === 'paid_active' ? 'PRO ACTIVE' : '₹99 / MO');
       const hTxt = document.getElementById('hdrPlanText');
       const dBadge = document.getElementById('deployPlanBadge');
       if (hTxt) hTxt.textContent = label;
@@ -2215,7 +2841,7 @@
           <div class="bg-slate-950 border border-amber-400/40 rounded-xl p-3.5 space-y-2.5">
             <div class="flex justify-between items-center font-bold text-amber-300">
               <span>MAYA &amp; ULTRON PRO</span>
-              <span class="font-hud text-base">₹299 / month</span>
+              <span class="font-hud text-base">₹99 / month</span>
             </div>
             <div class="text-[11px] text-slate-300 leading-relaxed">
               • Unlimited Maya &amp; Ultron AI Chat &amp; Voice<br>
@@ -2224,7 +2850,7 @@
               • ElevenLabs &amp; Free Unlimited Google Voice
             </div>
             <button type="button" onclick="paySubscriptionUpi()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-bold text-xs shadow-lg">
-              Subscribe ₹299/month via UPI
+              Subscribe ₹99/month via UPI
             </button>
           </div>
         </div>
@@ -2255,39 +2881,51 @@
     function paySubscriptionUpi() {
       const upi = '8619295709' + '@' + 'fam';
       const proto = 'upi:' + '//pay';
-      const url = `${proto}?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent('Maya Ultron Pro')}&am=299&cu=INR&tn=${encodeURIComponent('Maya Ultron 3.0 Pro 1 Month')}`;
+      const url = `${proto}?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent('Maya Ultron Pro')}&am=99&cu=INR&tn=${encodeURIComponent('Maya Ultron 3.0 Pro 1 Month')}`;
       try { window.location.href = url; } catch (e) { showToast('Open on Android phone with UPI app.'); }
     }
     function setPlanMode(mode) {
-      if (!state.subscription) state.subscription = { priceInr: 299, ownerCode: 'ANSH30' };
+      if (!state.subscription) state.subscription = { priceInr: 99, ownerCode: 'ANSH30' };
       state.subscription.mode = mode;
       saveState();
-      updatePlanUI();
+      updatePlanUI(); applyHudTheme(); fetchLiveWeather(); updateDailyStreak(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); dismissBootSplash();
       closeModal();
-      showToast(mode === 'owner_free' ? 'Owner Free Edition Active!' : 'Previewing ₹299/mo Public Plan');
+      showToast(mode === 'owner_free' ? 'Owner Free Edition Active!' : 'Previewing ₹99/mo Public Plan');
     }
     function initParticles() {
       const c = document.getElementById('bgParticlesCanvas');
       if (!c) return;
       const ctx = c.getContext('2d');
       let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
-      const pts = Array.from({ length: 36 }, () => ({
+      const pts = Array.from({ length: 42 }, () => ({
         x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-        r: Math.random() * 1.6 + 0.6
+        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 0.9
       }));
       function tick() {
         if (c.width !== window.innerWidth || c.height !== window.innerHeight) {
           w = c.width = window.innerWidth; h = c.height = window.innerHeight;
         }
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = state.activeAssistant === 'maya' ? 'rgba(236,72,153,0.45)' : 'rgba(0,240,255,0.45)';
-        pts.forEach(p => {
+        const rgb = state.activeAssistant === 'maya' ? '236, 72, 153' : '0, 229, 255';
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
           p.x += p.vx; p.y += p.vy;
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.fillStyle = `rgba(${rgb}, 0.7)`;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        });
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const dx = p.x - q.x, dy = p.y - q.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 130) {
+              ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / 130) * 0.28})`;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            }
+          }
+        }
         requestAnimationFrame(tick);
       }
       tick();
@@ -2299,12 +2937,87 @@
     let gameLoopTimer = null;
     let gameState = {};
 
+    function quickFunPrompt(txt) {
+      if (!requireSubscription()) return;
+      navigateTo('brain');
+      document.getElementById('chatInput').value = txt;
+      sendChatMessage();
+    }
+    function exportChatTxt() {
+      if (!requireSubscription()) return;
+      const who = state.activeAssistant;
+      const msgs = state.chats[who] || [];
+      if (!msgs.length) { showToast('Chat khali hai!'); return; }
+      const text = msgs.map(m => `[${m.ts || ''}] ${m.role === 'user' ? (state.userProfile.name || 'User') : (m.speaker || who).toUpperCase()}: ${m.content}`).join('\n\n');
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `maya-ultron-${who}-notes.txt`;
+      a.click(); URL.revokeObjectURL(url);
+      showToast('Notes (.txt) exported!');
+    }
+    let ambientCtx = null;
+    let ambientOsc = null;
+    function toggleAmbientMusic() {
+      if (!requireSubscription()) return;
+      const btn = document.getElementById('ambientPlayBtn');
+      if (ambientOsc) {
+        try { ambientOsc.stop(); ambientCtx.close(); } catch (e) {}
+        ambientOsc = null; ambientCtx = null;
+        if (btn) btn.textContent = 'Play Focus Beat';
+        showToast('Focus Beat Stopped');
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ambientCtx = new AC();
+        const mode = document.getElementById('ambientModeSelect')?.value || 'space';
+        ambientOsc = ambientCtx.createOscillator();
+        const gain = ambientCtx.createGain();
+        ambientOsc.type = mode === 'space' ? 'sine' : 'triangle';
+        ambientOsc.frequency.setValueAtTime(mode === 'space' ? 110 : 146.8, ambientCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, ambientCtx.currentTime);
+        ambientOsc.connect(gain); gain.connect(ambientCtx.destination);
+        ambientOsc.start();
+        if (btn) btn.textContent = 'Stop Focus Beat';
+        showToast('Offline Focus Synth Playing');
+      } catch (e) { showToast('Audio unavailable'); }
+    }
+    const QUIZ_BANK = [
+      { q: 'India ka sabse pehla satellite kaun sa tha?', opts: ['Aryabhata', 'Chandrayaan-1', 'Rohini', 'INSAT-1A'], ans: 0 },
+      { q: 'HTML me hyperlink banane ke liye kaun sa tag use hota hai?', opts: ['<link>', '<a>', '<href>', '<url>'], ans: 1 },
+      { q: 'Human body me sabse bada organ kaun sa hota hai?', opts: ['Heart', 'Liver', 'Skin', 'Brain'], ans: 2 },
+      { q: 'Python me list ko sort karne ka method kaun sa hai?', opts: ['.order()', '.sort()', '.arrange()', '.rank()'], ans: 1 },
+      { q: 'Solar system ka sabse bada planet kaun sa hai?', opts: ['Saturn', 'Mars', 'Jupiter', 'Neptune'], ans: 2 }
+    ];
+    let quizIdx = 0, quizScore = 0;
+    function loadQuizQuestion() {
+      const item = QUIZ_BANK[quizIdx % QUIZ_BANK.length];
+      document.getElementById('quizQuestionText').textContent = `Q${quizIdx + 1}. ${item.q}`;
+      document.getElementById('quizScoreText').textContent = `SCORE: ${quizScore}`;
+      document.getElementById('quizOptionsBox').innerHTML = item.opts.map((o, i) => `
+        <button type="button" onclick="answerQuiz(${i})" class="py-2 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-xs text-left text-slate-200">${escapeHtml(o)}</button>
+      `).join('');
+    }
+    function answerQuiz(i) {
+      if (!requireSubscription()) return;
+      const item = QUIZ_BANK[quizIdx % QUIZ_BANK.length];
+      if (i === item.ans) { quizScore += 10; showToast('Sahi Jawab! +10'); playHudBeep(900, 0.08); }
+      else { showToast(`Galat! Sahi jawab: ${item.opts[item.ans]}`); playHudBeep(320, 0.1); }
+      quizIdx++; loadQuizQuestion();
+    }
     function selectGame(g) {
+      if (!requireSubscription()) return;
       activeGame = g;
-      ['car', 'space', 'snake'].forEach(k => {
+      ['car', 'space', 'snake', 'quiz'].forEach(k => {
         const b = document.getElementById('tabGame' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.className = k === g ? 'px-3 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-200' : 'px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300';
       });
+      const isQuiz = g === 'quiz';
+      document.getElementById('cyberQuizBox').classList.toggle('hidden', !isQuiz);
+      document.getElementById('arcadeCanvas').classList.toggle('hidden', isQuiz);
+      document.getElementById('gameTouchControls').classList.toggle('hidden', isQuiz);
+      if (isQuiz) { clearInterval(gameLoopTimer); loadQuizQuestion(); return; }
       const showUD = g === 'snake';
       document.getElementById('btnGameUp').classList.toggle('hidden', !showUD);
       document.getElementById('btnGameDown').classList.toggle('hidden', !showUD);
@@ -2530,7 +3243,37 @@
     }
 
 
+    async function disableSystemFloatingCore() {
+      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
+      if (plugin && typeof plugin.stopFloatingCore === 'function') {
+        try { await plugin.stopFloatingCore(); showToast('Floating Blue Core Disabled'); return; } catch (e) {}
+      }
+      const mini = document.getElementById('floatingMiniCore');
+      if (mini) mini.classList.add('hidden');
+      showToast('Floating Blue Core Hidden');
+    }
+    function autoSyncMemoryFromChat(who, userText) {
+      if (!state.assistants[who]?.memoryEnabled || !userText || userText.length < 8) return;
+      const factCue = /(my name is|mera naam|i like|mujhe .* pasand|remember that|yaad rakhna|i live in|main .* rehta)/i;
+      if (factCue.test(userText)) {
+        const exists = (state.memories[who] || []).some(m => m.content.toLowerCase() === userText.toLowerCase());
+        if (!exists) {
+          state.memories[who].unshift({ id: Date.now(), content: userText.slice(0, 220), category: 'preference' });
+          saveState();
+          if (state.memoryTab === who) renderMemories();
+          showToast('Real-Time Memory Synced');
+        }
+      }
+    }
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY) {
+        state = loadState();
+        renderMemories(); renderTasks(); updateDashboardStats();
+      }
+    });
     async function enableSystemFloatingCore() {
+      const mini = document.getElementById('floatingMiniCore');
+      if (mini) mini.classList.remove('hidden');
       if (!requireSubscription()) return;
       const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
       if (!plugin || typeof plugin.startFloatingCore !== 'function') {
@@ -2548,6 +3291,795 @@
       } catch (e) {
         showToast('Could not start overlay: ' + (e.message || 'error'));
       }
+    }
+
+
+    // ================= WEATHER, THEMES, POMODORO & MORNING BRIEFING =================
+    const HUD_THEMES = ['blue', 'iron', 'matrix'];
+    function applyHudTheme() {
+      document.body.classList.remove('theme-iron', 'theme-matrix');
+      if (state.hudTheme === 'iron') document.body.classList.add('theme-iron');
+      if (state.hudTheme === 'matrix') document.body.classList.add('theme-matrix');
+    }
+    function cycleHudTheme() {
+      const idx = HUD_THEMES.indexOf(state.hudTheme || 'blue');
+      state.hudTheme = HUD_THEMES[(idx + 1) % HUD_THEMES.length];
+      saveState(); applyHudTheme();
+      const names = { blue: 'Cyber Blue', iron: 'Iron-Man Red/Gold', matrix: 'Matrix Green' };
+      showToast(`Theme: ${names[state.hudTheme]}`);
+    }
+    async function fetchLiveWeather() {
+      const tempEl = document.getElementById('weatherTempText');
+      const descEl = document.getElementById('weatherDescText');
+      if (!tempEl || !descEl) return;
+      descEl.textContent = 'Syncing radar...';
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=26.9124&longitude=75.7873&current=temperature_2m,wind_speed_10m');
+        const data = await res.json();
+        const t = data.current?.temperature_2m;
+        const w = data.current?.wind_speed_10m;
+        tempEl.textContent = t !== undefined ? `${t}°C` : '--°C';
+        descEl.textContent = w !== undefined ? `Wind ${w} km/h • Live` : 'Live Radar';
+      } catch (e) {
+        descEl.textContent = 'Offline / Retry';
+      }
+    }
+    let pomoSeconds = 25 * 60;
+    let pomoTimer = null;
+    function renderPomo() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const sec = String(pomoSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('pomoDisplay');
+      if (el) el.textContent = `${m}:${sec}`;
+    }
+    function togglePomodoro() {
+      if (!requireSubscription()) return;
+      const btn = document.getElementById('pomoStartBtn');
+      if (pomoTimer) {
+        clearInterval(pomoTimer); pomoTimer = null;
+        if (btn) btn.textContent = 'Start';
+        return;
+      }
+      if (btn) btn.textContent = 'Pause';
+      pomoTimer = setInterval(() => {
+        pomoSeconds--;
+        renderPomo();
+        if (pomoSeconds <= 0) {
+          clearInterval(pomoTimer); pomoTimer = null;
+          if (btn) btn.textContent = 'Start';
+          pomoSeconds = 25 * 60; renderPomo();
+          speakText('Focus session complete Boss! Take a 5 minute break.', 'ultron');
+          showToast('Pomodoro Focus Complete!');
+        }
+      }, 1000);
+    }
+    function resetPomodoro() {
+      clearInterval(pomoTimer); pomoTimer = null;
+      pomoSeconds = 25 * 60; renderPomo();
+      const btn = document.getElementById('pomoStartBtn');
+      if (btn) btn.textContent = 'Start';
+    }
+    function speakMorningBriefing() {
+      if (!requireSubscription()) return;
+      const pending = state.tasks.filter(t => !t.completed).length;
+      const temp = document.getElementById('weatherTempText')?.textContent || '';
+      const name = state.userProfile.name || 'Boss';
+      const who = state.activeAssistant === 'both' ? 'maya' : state.activeAssistant;
+      const msg = `Good day ${name}! Aapke ${pending} tasks pending hain${temp && temp !== '--°C' ? ', aur bahar ka temperature ' + temp + ' hai' : ''}. Bataiye aaj kis kaam se shuru karein?`;
+      showToast('Playing Smart Briefing...');
+      speakText(msg, who);
+    }
+
+
+    // ================= BOOT SPLASH, STREAK & EXPENSE TRACKER =================
+    function dismissBootSplash() {
+      const el = document.getElementById('jarvisBootOverlay');
+      if (!el) return;
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.classList.add('hidden'), 500);
+      }, 1100);
+    }
+    function updateDailyStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (!state.streak) state.streak = { count: 1, lastDate: today };
+      if (state.streak.lastDate && state.streak.lastDate !== today) {
+        const diff = (new Date(today) - new Date(state.streak.lastDate)) / 86400000;
+        state.streak.count = diff === 1 ? (state.streak.count || 0) + 1 : 1;
+      }
+      state.streak.lastDate = today;
+      saveState();
+      const sc = document.getElementById('hdrStreakCount');
+      if (sc) sc.textContent = state.streak.count;
+    }
+    function addExpenseForm(e) {
+      e.preventDefault();
+      if (!requireSubscription()) return;
+      const amt = parseFloat(document.getElementById('expAmountInput').value);
+      const note = document.getElementById('expNoteInput').value.trim();
+      if (!amt || !note) return;
+      state.expenses.unshift({ id: Date.now(), amt, note, date: new Date().toLocaleDateString() });
+      document.getElementById('expAmountInput').value = '';
+      document.getElementById('expNoteInput').value = '';
+      saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      showToast(`₹${amt} expense logged!`);
+    }
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function renderExpenses() {
+      const list = state.expenses || [];
+      const total = list.reduce((acc, x) => acc + Number(x.amt || 0), 0);
+      const totEl = document.getElementById('expenseTotalVal');
+      if (totEl) totEl.textContent = total;
+      const box = document.getElementById('expenseListBox');
+      if (!box) return;
+      box.innerHTML = list.length ? list.map(x => `
+        <div class="flex items-center justify-between bg-slate-900/80 rounded-lg px-2.5 py-1.5">
+          <span class="text-slate-200 truncate">₹${x.amt} • ${escapeHtml(x.note)}</span>
+          <button type="button" onclick="deleteExpense(${x.id})" class="text-rose-400 text-[10px]">Del</button>
+        </div>
+      `).join('') : '<div class="text-[11px] text-slate-500">No expenses logged yet.</div>';
+    }
+    function tryLogExpenseFromChat(text) {
+      const m = text.match(/(\d+)\s*(?:rupye|rupees|rs|inr|₹)/i);
+      if (m && /(kharch|spend|spent|expense|diye|laga)/i.test(text)) {
+        const amt = parseFloat(m[1]);
+        state.expenses.unshift({ id: Date.now(), amt, note: text.slice(0, 60), date: new Date().toLocaleDateString() });
+        saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+        showToast(`Expense ₹${amt} saved automatically!`);
+      }
+    }
+
+
+    // ================= 10. MUSIC HUB & 10-SONG PLAYLIST PAYWALL (₹29) =================
+    let currentTrackIdx = -1;
+    let sessionLocalUrls = {};
+
+    function canAddMoreSongs() {
+      if (state.subscription?.mode === 'owner_free' || state.playlistProUnlocked) return true;
+      if ((state.playlist || []).length < 10) return true;
+      const html = `
+        <div class="space-y-3">
+          <div class="bg-slate-950 border border-pink-400/40 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between font-bold text-pink-300"><span>UNLIMITED PLAYLIST PRO</span><span>₹29 (One-Time)</span></div>
+            <div class="text-[11px] text-slate-300">Aapki 10 free songs ki limit poori ho gayi hai। Unlimited songs add karne ke liye ₹29 pay karein।</div>
+            <button type="button" onclick="payPlaylist29Upi()" class="w-full py-2 rounded-lg bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold text-xs mt-1">Pay ₹29 via UPI</button>
+          </div>
+        </div>
+      `;
+      openConfirmModal('10 Free Songs Limit Reached', 'Unlock Unlimited Playlist Songs:', () => {}, html);
+      return false;
+    }
+    function payPlaylist29Upi() {
+      const upi = '8619295709' + '@' + 'fam';
+      const proto = 'upi:' + '//pay';
+      const url = `${proto}?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent('Maya Ultron Pro')}&am=29&cu=INR&tn=${encodeURIComponent('Unlimited Music Playlist Unlock')}`;
+      try { window.location.href = url; } catch (e) { showToast('Open on Android phone with UPI app.'); }
+    }
+    function addLocalSongs(e) {
+      if (!requireSubscription()) return;
+      const files = Array.from(e.target.files || []);
+      const cat = document.getElementById('songMoodSelect')?.value || 'Bollywood';
+      for (const f of files) {
+        if (!canAddMoreSongs()) break;
+        const id = Date.now() + Math.floor(Math.random() * 1000);
+        sessionLocalUrls[id] = URL.createObjectURL(f);
+        state.playlist.push({ id, title: f.name.replace(/\.[^.]+$/, ''), cat, url: '', isLocal: true });
+      }
+      e.target.value = '';
+      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function addUrlSong(e) {
+      e.preventDefault();
+      if (!requireSubscription()) return;
+      if (!canAddMoreSongs()) return;
+      const title = document.getElementById('songTitleInput').value.trim();
+      const url = document.getElementById('songUrlInput').value.trim();
+      const cat = document.getElementById('songMoodSelect')?.value || 'Bollywood';
+      if (!title || !url) return;
+      state.playlist.push({ id: Date.now(), title, cat, url, isLocal: false });
+      document.getElementById('songTitleInput').value = '';
+      document.getElementById('songUrlInput').value = '';
+      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      showToast(`${title} added to playlist!`);
+    }
+    let synthMusicTimer = null;
+    let synthMusicCtx = null;
+    function stopBuiltinSynth() {
+      clearInterval(synthMusicTimer); synthMusicTimer = null;
+      if (synthMusicCtx) { try { synthMusicCtx.close(); } catch (e) {} synthMusicCtx = null; }
+    }
+    function playBuiltinSynth(preset) {
+      stopBuiltinSynth();
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        synthMusicCtx = new AC();
+        const scales = {
+          romantic: [261.63, 311.13, 392.00, 466.16, 392.00, 311.13],
+          love: [293.66, 369.99, 440.00, 523.25, 440.00, 369.99],
+          party: [220.00, 261.63, 329.63, 440.00, 329.63, 261.63]
+        };
+        const notes = scales[preset] || scales.romantic;
+        const tempo = preset === 'party' ? 280 : 520;
+        let step = 0;
+        synthMusicTimer = setInterval(() => {
+          if (!synthMusicCtx) return;
+          const osc = synthMusicCtx.createOscillator();
+          const gain = synthMusicCtx.createGain();
+          osc.type = preset === 'party' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(notes[step % notes.length], synthMusicCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, synthMusicCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, synthMusicCtx.currentTime + (tempo / 1000));
+          osc.connect(gain); gain.connect(synthMusicCtx.destination);
+          osc.start(); osc.stop(synthMusicCtx.currentTime + (tempo / 1000));
+          step++;
+        }, tempo);
+      } catch (e) {}
+    }
+    function playTrack(idx) {
+      if (!requireSubscription()) return;
+      const item = state.playlist[idx];
+      if (!item) return;
+      currentTrackIdx = idx;
+      const player = document.getElementById('musicAudioPlayer');
+      if (item.builtin) {
+        player.pause(); player.removeAttribute('src');
+        playBuiltinSynth(item.builtin);
+        document.getElementById('nowPlayingTitle').textContent = `Playing (Built-in): ${item.title}`;
+        return;
+      }
+      stopBuiltinSynth();
+      const src = item.isLocal ? sessionLocalUrls[item.id] : item.url;
+      if (!src) { showToast('Local file expired — re-pick from phone.'); return; }
+      player.src = src;
+      player.play().catch(() => {});
+      document.getElementById('nowPlayingTitle').textContent = `Playing: ${item.title} (${item.cat})`;
+    }
+    function nextPlaylistTrack() {
+      if (!state.playlist.length) return;
+      playTrack((currentTrackIdx + 1) % state.playlist.length);
+    }
+    function prevPlaylistTrack() {
+      if (!state.playlist.length) return;
+      playTrack((currentTrackIdx - 1 + state.playlist.length) % state.playlist.length);
+    }
+    function deletePlaylistSong(id) {
+      state.playlist = state.playlist.filter(s => s.id !== id);
+      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function playMoodStation(query) {
+      if (!requireSubscription()) return;
+      showToast(`Opening ${query}...`);
+      try { window.location.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`; } catch (e) {}
+    }
+    function renderPlaylist() {
+      const list = state.playlist || [];
+      const unlimited = state.subscription?.mode === 'owner_free' || state.playlistProUnlocked;
+      const badgeText = unlimited ? `${list.length} Songs (Unlimited)` : `${list.length} / 10 Free Songs`;
+      const qb = document.getElementById('playlistQuotaBadge');
+      const sb = document.getElementById('sideMusicBadge');
+      if (qb) qb.textContent = badgeText;
+      if (sb) sb.textContent = unlimited ? `${list.length}` : `${list.length}/10`;
+      const box = document.getElementById('playlistItemsBox');
+      if (!box) return;
+      box.innerHTML = list.length ? list.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <button type="button" onclick="playTrack(${idx})" class="flex-1 text-left truncate text-slate-100 hover:text-cyan-300">
+            <span class="font-semibold">${idx + 1}. ${escapeHtml(s.title)}</span> <span class="text-[10px] text-pink-300">[${escapeHtml(s.cat)}]</span>
+          </button>
+          <button type="button" onclick="deletePlaylistSong(${s.id})" class="text-rose-400 text-[10px]">Del</button>
+        </div>
+      `).join('') : '<div class="text-xs text-slate-500 text-center py-4">Your playlist is empty. Pick songs from your phone or add URLs!</div>';
+    }
+
+
+    // ================= DAILY SPARK, VOICE CHANGER, SECRET VAULT & FLASHCARDS =================
+    const DAILY_SPARKS = [
+      'Quote: "Discipline beats motivation every day." • Fact: Honey never spoils for thousands of years!',
+      'Quote: "Small daily improvements lead to massive results." • Fact: A day on Venus is longer than its year!',
+      'Quote: "Focus on progress, not perfection." • Fact: Octopuses have three hearts and blue blood!'
+    ];
+    function renderDailySpark() {
+      const el = document.getElementById('dashDailySpark');
+      if (!el) return;
+      const idx = new Date().getDate() % DAILY_SPARKS.length;
+      el.textContent = DAILY_SPARKS[idx];
+    }
+    function speakDailySpark() {
+      const idx = new Date().getDate() % DAILY_SPARKS.length;
+      speakText(DAILY_SPARKS[idx], state.activeAssistant === 'both' ? 'maya' : state.activeAssistant);
+    }
+
+    let vcRecorder = null, vcChunks = [], vcBlobUrl = null;
+    async function toggleVoiceChangerRec() {
+      if (!requireSubscription()) return;
+      const btn = document.getElementById('vcRecBtn');
+      if (vcRecorder && vcRecorder.state === 'recording') {
+        vcRecorder.stop();
+        if (btn) btn.textContent = 'Record Voice';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        vcChunks = [];
+        vcRecorder = new MediaRecorder(stream);
+        vcRecorder.ondataavailable = e => vcChunks.push(e.data);
+        vcRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(vcChunks, { type: 'audio/webm' });
+          if (vcBlobUrl) URL.revokeObjectURL(vcBlobUrl);
+          vcBlobUrl = URL.createObjectURL(blob);
+          showToast('Voice recorded! Tap "Play with FX"');
+        };
+        vcRecorder.start();
+        if (btn) btn.textContent = 'Stop Recording';
+        showToast('Recording... speak now!');
+      } catch (e) { showToast('Microphone permission required.'); }
+    }
+    function playRecordedVoiceFx() {
+      if (!requireSubscription()) return;
+      if (!vcBlobUrl) { showToast('Pehle apni voice record karein!'); return; }
+      const fx = document.getElementById('vcEffectSelect')?.value || 'robot';
+      const audio = new Audio(vcBlobUrl);
+      audio.preservesPitch = false;
+      audio.playbackRate = fx === 'robot' ? 0.72 : (fx === 'high' ? 1.45 : 1.0);
+      audio.play().catch(() => {});
+    }
+
+    let vaultUnlocked = false;
+    function unlockVault() {
+      if (!requireSubscription()) return;
+      const pin = (document.getElementById('vaultPinInput')?.value || '').trim();
+      if (pin.length < 4) { showToast('Enter at least 4 digits.'); return; }
+      if (!state.vaultPin) {
+        state.vaultPin = pin; saveState();
+        showToast('New Secret PIN set!');
+      } else if (state.vaultPin !== pin) {
+        showToast('Wrong PIN!'); return;
+      }
+      vaultUnlocked = true;
+      document.getElementById('vaultPinInput').value = '';
+      document.getElementById('vaultLockedView').classList.add('hidden');
+      document.getElementById('vaultUnlockedView').classList.remove('hidden');
+      renderVaultNotes();
+    }
+    function lockVault() {
+      vaultUnlocked = false;
+      document.getElementById('vaultLockedView').classList.remove('hidden');
+      document.getElementById('vaultUnlockedView').classList.add('hidden');
+    }
+    function addVaultNote(e) {
+      e.preventDefault();
+      const txt = document.getElementById('vaultNoteInput').value.trim();
+      if (!txt) return;
+      state.vaultNotes.unshift({ id: Date.now(), text: txt, ts: new Date().toLocaleDateString() });
+      document.getElementById('vaultNoteInput').value = '';
+      saveState(); renderVaultNotes();
+    }
+    function deleteVaultNote(id) {
+      state.vaultNotes = state.vaultNotes.filter(n => n.id !== id);
+      saveState(); renderVaultNotes();
+    }
+    function renderVaultNotes() {
+      const box = document.getElementById('vaultNotesList');
+      if (!box) return;
+      box.innerHTML = state.vaultNotes.length ? state.vaultNotes.map(n => `
+        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs">
+          <span class="text-slate-200">${escapeHtml(n.text)}</span>
+          <button type="button" onclick="deleteVaultNote(${n.id})" class="text-rose-400 text-[10px]">Del</button>
+        </div>
+      `).join('') : '<div class="text-xs text-slate-500">No secret notes yet.</div>';
+    }
+
+    let fcIdx = 0, fcFlipped = false;
+    function renderFlashcard() {
+      const cards = state.flashcards || [];
+      if (!cards.length) return;
+      fcIdx = (fcIdx + cards.length) % cards.length;
+      const c = cards[fcIdx];
+      document.getElementById('fcSideLabel').textContent = fcFlipped ? 'ANSWER (TAP TO FLIP)' : 'QUESTION (TAP TO FLIP)';
+      document.getElementById('fcCardText').textContent = fcFlipped ? c.a : c.q;
+      document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${cards.length}`;
+    }
+    function flipFlashcard() {
+      if (!requireSubscription()) return; fcFlipped = !fcFlipped; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
+    function nextFlashcard() { fcIdx++; fcFlipped = false; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
+    function prevFlashcard() { fcIdx--; fcFlipped = false; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
+    function addFlashcard(e) {
+      e.preventDefault();
+      if (!requireSubscription()) return;
+      const q = document.getElementById('fcQInput').value.trim();
+      const a = document.getElementById('fcAInput').value.trim();
+      if (!q || !a) return;
+      state.flashcards.push({ q, a });
+      document.getElementById('fcQInput').value = '';
+      document.getElementById('fcAInput').value = '';
+      fcIdx = state.flashcards.length - 1; fcFlipped = false;
+      saveState(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      showToast('Flashcard added!');
+    }
+
+
+    // ================= 12. STUDENT STUDY & FUN ARENA =================
+    const SUBJECT_QUIZ = {
+      Science: [
+        { q: 'Force = Mass × _____ ?', opts: ['Velocity', 'Acceleration', 'Momentum', 'Power'], ans: 1 },
+        { q: 'Water ka chemical formula kya hai?', opts: ['CO2', 'H2O', 'O2', 'NaCl'], ans: 1 },
+        { q: 'Cell ka Powerhouse kise kehte hain?', opts: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], ans: 2 }
+      ],
+      Maths: [
+        { q: '(a + b)^2 ka formula kya hota hai?', opts: ['a^2 + b^2', 'a^2 + 2ab + b^2', 'a^2 - 2ab + b^2', '2a + 2b'], ans: 1 },
+        { q: 'Triangle ke teeno angles ka sum kitna hota hai?', opts: ['90°', '180°', '270°', '360°'], ans: 1 },
+        { q: 'sin(90°) ki value kitni hoti hai?', opts: ['0', '0.5', '1', 'Infinity'], ans: 2 }
+      ],
+      Coding: [
+        { q: 'JavaScript me variable declare karne ka modern keyword kaun sa hai?', opts: ['int', 'let / const', 'define', 'dim'], ans: 1 },
+        { q: 'HTML me sabse bada heading tag kaun sa hai?', opts: ['<h6>', '<head>', '<h1>', '<title>'], ans: 2 },
+        { q: 'CPU ka full form kya hai?', opts: ['Central Processing Unit', 'Computer Personal Unit', 'Core Program Utility', 'Central Power Unit'], ans: 0 }
+      ],
+      GK: [
+        { q: 'India ka Constitution kab lagu hua tha?', opts: ['15 Aug 1947', '26 Jan 1950', '2 Oct 1948', '26 Nov 1949'], ans: 1 },
+        { q: 'Pink City ke naam se kaun sa shehar famous hai?', opts: ['Udaipur', 'Jodhpur', 'Jaipur', 'Kota'], ans: 2 },
+        { q: 'World ka sabse bada ocean kaun sa hai?', opts: ['Indian Ocean', 'Atlantic Ocean', 'Pacific Ocean', 'Arctic Ocean'], ans: 2 }
+      ],
+      English: [
+        { q: 'Choose the correct synonym of "Brave":', opts: ['Coward', 'Courageous', 'Weak', 'Silent'], ans: 1 },
+        { q: 'Which word is a Noun?', opts: ['Run', 'Quickly', 'Happiness', 'Blue'], ans: 2 },
+        { q: 'Past tense of "Go" is:', opts: ['Goed', 'Gone', 'Went', 'Going'], ans: 2 }
+      ]
+    };
+    let studyQIdx = 0;
+
+    function updateStudyXpUI() {
+      const xp = state.studyXp || 0;
+      const rank = xp >= 150 ? 'Genius' : (xp >= 60 ? 'Scholar' : 'Rookie');
+      const d = document.getElementById('studyXpDisplay');
+      const r = document.getElementById('studyRankDisplay');
+      const b = document.getElementById('sideStudyXpBadge');
+      if (d) d.textContent = `${xp} XP`;
+      if (r) r.textContent = rank;
+      if (b) b.textContent = `${xp} XP`;
+    }
+    function loadSubjectQuiz() {
+      const subj = document.getElementById('studySubjectSelect')?.value || 'Science';
+      document.getElementById('studySubjBadge').textContent = subj;
+      const bank = SUBJECT_QUIZ[subj] || SUBJECT_QUIZ.Science;
+      const item = bank[studyQIdx % bank.length];
+      document.getElementById('studyQuizQ').textContent = item.q;
+      document.getElementById('studyQuizOpts').innerHTML = item.opts.map((o, i) => `
+        <button type="button" onclick="answerStudyQuiz(${i})" class="py-2 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-xs text-left text-slate-200">${escapeHtml(o)}</button>
+      `).join('');
+    }
+    function answerStudyQuiz(i) {
+      if (!requireSubscription()) return;
+      const subj = document.getElementById('studySubjectSelect')?.value || 'Science';
+      const bank = SUBJECT_QUIZ[subj] || SUBJECT_QUIZ.Science;
+      const item = bank[studyQIdx % bank.length];
+      if (i === item.ans) {
+        state.studyXp = (state.studyXp || 0) + 15;
+        saveState(); updateStudyXpUI();
+        playHudBeep(920, 0.08);
+        showToast('Sahi Jawab! +15 Study XP!');
+      } else {
+        playHudBeep(300, 0.1);
+        showToast(`Galat! Sahi jawab: ${item.opts[item.ans]}`);
+      }
+      studyQIdx++;
+      loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function launchStudyAi(mode) {
+      if (!requireSubscription()) return;
+      const lvl = document.getElementById('studyLevelSelect')?.value || 'School';
+      const subj = document.getElementById('studySubjectSelect')?.value || 'Science';
+      const topic = document.getElementById('studyTopicInput')?.value.trim() || `important ${subj} concepts`;
+      const prompts = {
+        story: `I am a ${lvl} student studying ${subj}. Explain "${topic}" like a super fun, interesting Hinglish story with easy examples!`,
+        notes: `I am a ${lvl} student. Give crisp, exam-ready bullet notes and key formulas for "${topic}" in ${subj} (in Hinglish/English).`,
+        trick: `Give funny Hinglish memory tricks and shortcuts to remember "${topic}" in ${subj} for ${lvl} exams!`
+      };
+      state.studyXp = (state.studyXp || 0) + 5;
+      saveState(); updateStudyXpUI();
+      navigateTo('brain');
+      document.getElementById('chatInput').value = prompts[mode];
+      sendChatMessage();
+    }
+
+
+    // ================= 13. KIDS DRAWING, OFFICE EMI & HOME GROCERY =================
+    let drawColor = '#00e5ff';
+    let isDrawingKids = false;
+    function setDrawColor(c) { drawColor = c; }
+    function clearKidsCanvas() {
+      const c = document.getElementById('kidsDrawCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, c.width, c.height);
+    }
+    function initKidsCanvas() {
+      const c = document.getElementById('kidsDrawCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      clearKidsCanvas();
+      function getPos(ev) {
+        const r = c.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: (clientX - r.left) * (c.width / r.width), y: (clientY - r.top) * (c.height / r.height) };
+      }
+      function startD(ev) {
+        if (!requireSubscription()) return; isDrawingKids = true; const p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      function moveD(ev) {
+        if (!isDrawingKids) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.strokeStyle = drawColor; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      function endD() { isDrawingKids = false; }
+      c.addEventListener('mousedown', startD); c.addEventListener('mousemove', moveD); window.addEventListener('mouseup', endD);
+      c.addEventListener('touchstart', startD, { passive: true }); c.addEventListener('touchmove', moveD, { passive: false }); c.addEventListener('touchend', endD);
+    }
+    function calcEmi() {
+      if (!requireSubscription()) return;
+      const p = parseFloat(document.getElementById('emiAmt').value) || 0;
+      const annual = parseFloat(document.getElementById('emiRate').value) || 0;
+      const n = parseInt(document.getElementById('emiMonths').value, 10) || 1;
+      const r = annual / 12 / 100;
+      const emi = r === 0 ? (p / n) : (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      document.getElementById('emiResultText').textContent = `EMI: ₹${Math.round(emi).toLocaleString()}/mo`;
+    }
+    function askKitchenRecipe() {
+      if (!requireSubscription()) return;
+      const ing = document.getElementById('kitchenIngInput').value.trim() || 'Aloo, Pyaz, Tamatar';
+      navigateTo('brain');
+      document.getElementById('chatInput').value = `Ghar me ${ing} rakha hai. Isse banne wali 2 tasty aur easy Indian recipes step-by-step Hinglish me batao!`;
+      sendChatMessage();
+    }
+    function addGrocery(e) {
+      e.preventDefault();
+      if (!requireSubscription()) return;
+      const name = document.getElementById('groceryInput').value.trim();
+      if (!name) return;
+      state.groceries.unshift({ id: Date.now(), name, done: false });
+      document.getElementById('groceryInput').value = '';
+      saveState(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function toggleGrocery(id) {
+      if (!requireSubscription()) return;
+      const g = state.groceries.find(x => x.id === id);
+      if (g) { g.done = !g.done; saveState(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
+    }
+    function deleteGrocery(id) {
+      state.groceries = state.groceries.filter(x => x.id !== id);
+      saveState(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function renderGroceries() {
+      const box = document.getElementById('groceryListBox');
+      if (!box) return;
+      box.innerHTML = (state.groceries || []).map(g => `
+        <div class="flex items-center justify-between bg-slate-900/80 rounded-lg px-2.5 py-1.5">
+          <label class="flex items-center gap-2 cursor-pointer truncate ${g.done ? 'line-through text-slate-500' : 'text-slate-200'}">
+            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleGrocery(${g.id})" class="accent-emerald-400" />
+            <span>${escapeHtml(g.name)}</span>
+          </label>
+          <button type="button" onclick="deleteGrocery(${g.id})" class="text-rose-400 text-[10px]">Del</button>
+        </div>
+      `).join('');
+    }
+
+
+    // ================= 14. CYBER UTILITIES (SOCIAL, HEALTH, PASSWORD, CONVERTER) =================
+    function genSocialContent(type) {
+      if (!requireSubscription()) return;
+      const topic = document.getElementById('socialTopicInput')?.value.trim() || 'Attitude & Success';
+      const map = {
+        reel: `Write 5 viral Instagram Reel captions with emojis on "${topic}" in Hinglish.`,
+        yt: `Generate a viral YouTube Shorts title, description, and 15 trending hashtags for "${topic}".`,
+        bio: `Create 3 stylish VIP Instagram Bio ideas for "${topic}".`,
+        wa: `Write 3 short, catchy WhatsApp Status lines on "${topic}" in Hinglish.`
+      };
+      navigateTo('brain');
+      document.getElementById('chatInput').value = map[type];
+      sendChatMessage();
+    }
+    function renderWater() {
+      const el = document.getElementById('waterCounterBadge');
+      if (el) el.textContent = `${state.waterGlasses || 0} / 8 Glasses`;
+    }
+    function addWaterGlass() {
+      if (!requireSubscription()) return;
+      state.waterGlasses = (state.waterGlasses || 0) + 1;
+      saveState(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      showToast(`Hydration: ${state.waterGlasses}/8 Glasses!`);
+    }
+    function resetWater() {
+      if (!requireSubscription()) return;
+      state.waterGlasses = 0; saveState(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+    }
+    function calcBmi() {
+      if (!requireSubscription()) return;
+      const w = parseFloat(document.getElementById('bmiWeight').value) || 0;
+      const h = (parseFloat(document.getElementById('bmiHeight').value) || 1) / 100;
+      const bmi = w / (h * h);
+      const cat = bmi < 18.5 ? 'Underweight' : (bmi < 25 ? 'Normal' : (bmi < 30 ? 'Overweight' : 'Obese'));
+      document.getElementById('bmiResultText').textContent = `BMI: ${bmi.toFixed(1)} (${cat})`;
+    }
+    function generateCyberPassword() {
+      if (!requireSubscription()) return;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+      let pass = '';
+      for (let i = 0; i < 14; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('genPassOutput').value = pass;
+    }
+    function copyGenPass() {
+      const el = document.getElementById('genPassOutput');
+      if (!el || !el.value) return;
+      el.select();
+      try { document.execCommand('copy'); showToast('Password copied!'); } catch (e) {}
+    }
+    function runUnitConvert() {
+      if (!requireSubscription()) return;
+      const v = parseFloat(document.getElementById('convInputVal').value) || 0;
+      const m = document.getElementById('convModeSelect').value;
+      const resMap = {
+        usd_inr: `₹${(v * 84.5).toFixed(2)}`,
+        inr_usd: `$${(v / 84.5).toFixed(2)}`,
+        km_mi: `${(v * 0.621371).toFixed(2)} Miles`,
+        kg_lb: `${(v * 2.20462).toFixed(2)} lbs`,
+        c_f: `${((v * 9) / 5 + 32).toFixed(1)} °F`
+      };
+      document.getElementById('convResultText').textContent = `Result: ${resMap[m] || ''}`;
+    }
+
+
+    // ================= DEVICE TELEMETRY, AUDIO EQUALIZER, NEON QR & RASHIFAL =================
+    async function initDeviceTelemetry() {
+      const badge = document.getElementById('liveTelemetryBadge');
+      if (!badge) return;
+      const net = navigator.connection?.effectiveType ? navigator.connection.effectiveType.toUpperCase() : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
+      let batStr = '';
+      try {
+        if (navigator.getBattery) {
+          const bat = await navigator.getBattery();
+          batStr = `BAT ${Math.round(bat.level * 100)}%${bat.charging ? '⚡' : ''} • `;
+        }
+      } catch (e) {}
+      badge.textContent = `${batStr}${net}`;
+    }
+    function drawCyberEqualizer() {
+      const c = document.getElementById('cyberEqCanvas');
+      if (c) {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        const active = isListening || isSpeakingNow || Boolean(synthMusicTimer) || Boolean(ambientOsc);
+        const bars = 22;
+        const color = state.activeAssistant === 'maya' ? '#ec4899' : '#00e5ff';
+        ctx.fillStyle = color;
+        for (let i = 0; i < bars; i++) {
+          const h = active ? (4 + Math.abs(Math.sin(globeAngle * 6 + i * 0.7)) * 18) : (2 + Math.abs(Math.sin(globeAngle * 2 + i * 0.5)) * 5);
+          ctx.fillRect(i * 10 + 2, (24 - h) / 2, 5, h);
+        }
+      }
+      requestAnimationFrame(drawCyberEqualizer);
+    }
+    function generateNeonQr() {
+      if (!requireSubscription()) return;
+      const txt = document.getElementById('qrTextInput')?.value.trim();
+      if (!txt) { showToast('Enter link or text for QR!'); return; }
+      const box = document.getElementById('qrOutputBox');
+      box.innerHTML = '';
+      box.classList.remove('hidden');
+      try {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, { text: txt, width: 140, height: 140, colorDark: '#020b24', colorLight: '#ffffff' });
+        } else {
+          box.innerHTML = '<div class="text-xs text-slate-900 p-2">QR library offline</div>';
+        }
+      } catch (e) { showToast('QR error'); }
+    }
+    function askRashifal() {
+      if (!requireSubscription()) return;
+      const r = document.getElementById('rashiSelect')?.value || 'Mesh';
+      navigateTo('brain');
+      document.getElementById('chatInput').value = `Aaj ka "${r}" Rashifal aur lucky tip interesting Hinglish me batao!`;
+      sendChatMessage();
+    }
+    function decodeDream() {
+      if (!requireSubscription()) return;
+      const d = document.getElementById('dreamInput')?.value.trim() || 'Aasman me udna';
+      navigateTo('brain');
+      document.getElementById('chatInput').value = `Maine sapne me "${d}" dekha. Iska psychological aur interesting meaning Hinglish me batao!`;
+      sendChatMessage();
+    }
+
+
+    // ================= 15. UNIQUE AI LAB (DEBATE, LIFE SIM, CHAT VIBE, TIME CAPSULE) =================
+    async function startAiDebate() {
+      if (!requireSubscription()) return;
+      const topic = document.getElementById('debateTopicInput')?.value.trim() || 'Job vs Business';
+      const mayaBox = document.getElementById('debateMayaText');
+      const ultronBox = document.getElementById('debateUltronText');
+      mayaBox.textContent = 'Maya is preparing her argument...';
+      ultronBox.textContent = 'Waiting for Maya...';
+      try {
+        const mRep = await fetchAssistantReply('maya', topic, null, 'DEBATE MODE: Argue passionately from the HEART / emotional & happiness perspective in 2 short Hinglish sentences.');
+        mayaBox.textContent = mRep;
+        speakText(mRep, 'maya');
+        const uRep = await fetchAssistantReply('ultron', `Topic: ${topic}. Maya argued: "${mRep}". Counter her strictly from the LOGIC / money / discipline side in 2 short Hinglish sentences.`, null, 'DEBATE MODE: Be sharp and logical.');
+        ultronBox.textContent = uRep;
+        setTimeout(() => speakText(uRep, 'ultron'), 2200);
+      } catch (e) {
+        mayaBox.textContent = e.message;
+        ultronBox.textContent = 'Add Gemini API key in 8. Deploy to run live AI debates.';
+      }
+    }
+
+    const LIFE_SCENARIOS = [
+      { q: 'Aapko ek side-hustle app idea aaya hai par exams bhi paas hain. Kya karoge?', opts: [
+        { t: 'Roz 1 ghanta coding + baaki time padhai', m: 15, h: 10, s: 20 },
+        { t: 'Sirf Netflix & chill, baad me dekhenge', m: -10, h: 15, s: -15 },
+        { t: 'Saari neend chhod kar sirf kaam', m: 20, h: -20, s: 10 }
+      ]},
+      { q: 'Dost ne ek risky crypto/trading tip di hai. Aapka step?', opts: [
+        { t: 'Pehle khud research aur paper-trade karunga', m: 10, h: 5, s: 15 },
+        { t: 'Bina soche saare paise laga dunga', m: -25, h: -15, s: -10 },
+        { t: 'Ignore karke apni skill upgrade karunga', m: 15, h: 10, s: 20 }
+      ]}
+    ];
+    let simStats = { m: 50, h: 50, s: 50, idx: 0 };
+    function renderLifeSim() {
+      document.getElementById('simMoney').textContent = simStats.m;
+      document.getElementById('simHappy').textContent = simStats.h;
+      document.getElementById('simSuccess').textContent = simStats.s;
+      const sc = LIFE_SCENARIOS[simStats.idx % LIFE_SCENARIOS.length];
+      document.getElementById('simScenarioBox').textContent = sc.q;
+      document.getElementById('simChoicesBox').innerHTML = sc.opts.map((o, i) => `
+        <button type="button" onclick="pickLifeChoice(${i})" class="py-2 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-xs text-left text-slate-200">${escapeHtml(o.t)}</button>
+      `).join('');
+    }
+    function pickLifeChoice(i) {
+      if (!requireSubscription()) return;
+      const sc = LIFE_SCENARIOS[simStats.idx % LIFE_SCENARIOS.length];
+      const ch = sc.opts[i];
+      simStats.m = Math.max(0, Math.min(100, simStats.m + ch.m));
+      simStats.h = Math.max(0, Math.min(100, simStats.h + ch.h));
+      simStats.s = Math.max(0, Math.min(100, simStats.s + ch.s));
+      simStats.idx++;
+      playHudBeep(780, 0.06);
+      renderLifeSim();
+    }
+    function resetLifeSim() { simStats = { m: 50, h: 50, s: 50, idx: 0 }; renderLifeSim(); }
+
+    function analyzeChatVibe() {
+      if (!requireSubscription()) return;
+      const chat = document.getElementById('vibeChatInput')?.value.trim();
+      if (!chat) { showToast('Paste a chat message first!'); return; }
+      navigateTo('brain');
+      document.getElementById('chatInput').value = `Analyze the hidden mood, tone, interest level, and sarcasm of this message, and suggest 2 smart replies in Hinglish:\n"${chat}"`;
+      sendChatMessage();
+    }
+
+    function saveTimeCapsule(e) {
+      e.preventDefault();
+      if (!requireSubscription()) return;
+      const txt = document.getElementById('capsuleInput')?.value.trim();
+      if (!txt) return;
+      state.timeCapsules.unshift({ id: Date.now(), text: txt, created: new Date().toLocaleDateString(), unlockYear: 2031 });
+      document.getElementById('capsuleInput').value = '';
+      saveState(); renderTimeCapsules();
+      showToast('Locked in 2031 Time Capsule!');
+    }
+    function renderTimeCapsules() {
+      const box = document.getElementById('capsuleListBox');
+      if (!box) return;
+      box.innerHTML = (state.timeCapsules || []).length ? state.timeCapsules.map(c => `
+        <div class="bg-slate-950 border border-purple-500/30 rounded-lg px-3 py-2">
+          <div class="text-slate-200">${escapeHtml(c.text)}</div>
+          <div class="text-[10px] text-purple-300 mt-0.5">Created: ${c.created} • Target: ${c.unlockYear}</div>
+        </div>
+      `).join('') : '<div class="text-xs text-slate-500">No 2031 capsules locked yet.</div>';
     }
 
   </script>
