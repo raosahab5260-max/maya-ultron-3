@@ -7,7 +7,6 @@
   <title>MAYA &amp; ULTRON 3.0 — JARVIS Command Center</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -305,13 +304,6 @@
           </button>
           <button data-tab="family" onclick="navigateTo('family')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
             <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> 13. Family &amp; Pro</span>
-          </button>
-          <button data-tab="utils" onclick="navigateTo('utils')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
-            <span class="flex items-center gap-2"><i data-lucide="wrench" class="w-4 h-4"></i> 14. Cyber Utilities</span>
-          </button>
-          <button data-tab="lab" onclick="navigateTo('lab')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
-            <span class="flex items-center gap-2"><i data-lucide="atom" class="w-4 h-4"></i> 15. Unique AI Lab</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">NEW</span>
           </button>
         </nav>
       </div>
@@ -799,7 +791,10 @@
           <div class="pt-4 border-t border-cyan-500/20 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-hud text-sm font-bold text-purple-300">PHONE APPS LAUNCHER (VOICE OPEN)</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-hud text-sm font-bold text-purple-300">UNIVERSAL PHONE APPS LAUNCHER</h3>
+                  <button type="button" onclick="syncInstalledPhoneApps()" class="px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-[11px] font-semibold text-cyan-200">Scan All Phone Apps</button>
+                </div>
                 <p class="text-[11px] text-slate-400">Say "Maya WhatsApp kholo" or "Ultron YouTube open karo". Add any other app from your phone below:</p>
               </div>
             </div>
@@ -1197,189 +1192,6 @@
               <button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs text-cyan-200">+ Add</button>
             </form>
             <div id="groceryListBox" class="space-y-1 max-h-32 overflow-y-auto scrollbar-thin text-xs"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 14. CYBER UTILITIES (SOCIAL, HEALTH, PASSWORD, CONVERTER) ================= -->
-      <section id="sec-utils" class="section-panel hidden space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- 1. Social Media Viral Studio -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-pink-300">SOCIAL MEDIA VIRAL STUDIO</h3>
-              <p class="text-[11px] text-slate-400">1-tap Instagram, YouTube &amp; WhatsApp viral captions</p>
-            </div>
-            <input id="socialTopicInput" type="text" placeholder="Topic (e.g. Attitude, Gym, Travel, Tech)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <button type="button" onclick="genSocialContent('reel')" class="py-2 rounded-xl bg-pink-500/20 border border-pink-400/40 text-pink-200 font-semibold">Reel Captions</button>
-              <button type="button" onclick="genSocialContent('yt')" class="py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">YT Hashtags</button>
-              <button type="button" onclick="genSocialContent('bio')" class="py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold">VIP Bio</button>
-              <button type="button" onclick="genSocialContent('wa')" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">WA Status</button>
-            </div>
-          </div>
-
-          <!-- 2. Health, Water & BMI Tracker -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-hud text-sm font-bold text-cyan-300">HEALTH, WATER &amp; BMI</h3>
-                <p class="text-[11px] text-slate-400">Daily hydration &amp; fitness check</p>
-              </div>
-              <span id="waterCounterBadge" class="font-hud text-xs font-bold text-cyan-200">0 / 8 Glasses</span>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="addWaterGlass()" class="flex-1 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-100">+1 Water Glass</button>
-              <button type="button" onclick="resetWater()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Reset</button>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800 text-xs">
-              <input id="bmiWeight" type="number" placeholder="Weight (kg)" value="65" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
-              <input id="bmiHeight" type="number" placeholder="Height (cm)" value="170" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
-              <button type="button" onclick="calcBmi()" class="rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-semibold">Check BMI</button>
-            </div>
-            <div id="bmiResultText" class="text-xs text-emerald-300 font-semibold">BMI: 22.5 (Normal)</div>
-          </div>
-
-          <!-- 3. Cyber Password Generator -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-amber-300">CYBER PASSWORD GENERATOR</h3>
-              <p class="text-[11px] text-slate-400">Generate unhackable strong passwords</p>
-            </div>
-            <div class="flex gap-2">
-              <input id="genPassOutput" type="text" readonly placeholder="Tap Generate..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-cyan-200" />
-              <button type="button" onclick="copyGenPass()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">Copy</button>
-            </div>
-            <button type="button" onclick="generateCyberPassword()" class="w-full py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs font-semibold text-amber-200">Generate 14-Char Strong Password</button>
-          </div>
-
-          <!-- 4. Smart Unit & Currency Converter -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-purple-300">SMART UNIT CONVERTER</h3>
-              <p class="text-[11px] text-slate-400">Instant currency, distance, weight &amp; temp</p>
-            </div>
-            <div class="flex gap-2">
-              <input id="convInputVal" type="number" value="10" oninput="runUnitConvert()" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs" />
-              <select id="convModeSelect" onchange="runUnitConvert()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
-                <option value="usd_inr">USD ($) to INR (₹)</option>
-                <option value="inr_usd">INR (₹) to USD ($)</option>
-                <option value="km_mi">KM to Miles</option>
-                <option value="kg_lb">KG to Pounds</option>
-                <option value="c_f">Celsius (°C) to Fahrenheit (°F)</option>
-              </select>
-            </div>
-            <div id="convResultText" class="font-hud text-sm font-bold text-purple-200">Result: ₹845.00</div>
-          </div>
-
-          <!-- 5. Instant Neon QR Code Generator -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-cyan-300">NEON QR CODE GENERATOR</h3>
-              <p class="text-[11px] text-slate-400">Create scannable QR codes for links, text, or UPI</p>
-            </div>
-            <div class="flex gap-2">
-              <input id="qrTextInput" type="text" placeholder="Enter URL, text or message..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-              <button type="button" onclick="generateNeonQr()" class="px-3.5 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-semibold text-cyan-200">Create QR</button>
-            </div>
-            <div id="qrOutputBox" class="flex justify-center p-2 bg-white rounded-xl w-fit mx-auto hidden"></div>
-          </div>
-
-          <!-- 6. AI Rashifal & Dream Decoder -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-purple-300">AI RASHIFAL &amp; DREAM DECODER</h3>
-              <p class="text-[11px] text-slate-400">Daily zodiac forecast &amp; dream meaning in Hinglish</p>
-            </div>
-            <div class="flex gap-2">
-              <select id="rashiSelect" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
-                <option value="Mesh (Aries)">Mesh (Aries)</option>
-                <option value="Vrishabh (Taurus)">Vrishabh (Taurus)</option>
-                <option value="Mithun (Gemini)">Mithun (Gemini)</option>
-                <option value="Kark (Cancer)">Kark (Cancer)</option>
-                <option value="Singh (Leo)">Singh (Leo)</option>
-                <option value="Kanya (Virgo)">Kanya (Virgo)</option>
-                <option value="Tula (Libra)">Tula (Libra)</option>
-                <option value="Vrishchik (Scorpio)">Vrishchik (Scorpio)</option>
-                <option value="Dhanu (Sagittarius)">Dhanu (Sagittarius)</option>
-                <option value="Makar (Capricorn)">Makar (Capricorn)</option>
-                <option value="Kumbh (Aquarius)">Kumbh (Aquarius)</option>
-                <option value="Meen (Pisces)">Meen (Pisces)</option>
-              </select>
-              <button type="button" onclick="askRashifal()" class="px-3.5 py-2 rounded-xl bg-purple-500/25 border border-purple-400/50 text-xs font-semibold text-purple-200">Rashifal</button>
-            </div>
-            <div class="flex gap-2">
-              <input id="dreamInput" type="text" placeholder="Sapna likhein (e.g. Udna, Paani)..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-              <button type="button" onclick="decodeDream()" class="px-3.5 py-2 rounded-xl bg-pink-500/25 border border-pink-400/50 text-xs font-semibold text-pink-200">Decode</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 15. UNIQUE AI LAB (DEBATE, LIFE SIM, CHAT VIBE, TIME CAPSULE) ================= -->
-      <section id="sec-lab" class="section-panel hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- 1. Maya vs Ultron Live Debate Arena -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-amber-300">MAYA vs ULTRON DEBATE ARENA</h3>
-              <p class="text-[11px] text-slate-400">Heart (Maya) vs Brain (Ultron) live battle on any dilemma!</p>
-            </div>
-            <div class="flex gap-2">
-              <input id="debateTopicInput" type="text" placeholder="e.g. Job karein ya Business? / Love vs Arrange" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-              <button type="button" onclick="startAiDebate()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-cyan-500 text-white text-xs font-bold">Debate!</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div class="bg-pink-500/10 border border-pink-400/35 rounded-xl p-2.5 space-y-1">
-                <div class="font-bold text-pink-300 text-[11px]">MAYA (Heart Side)</div>
-                <div id="debateMayaText" class="text-slate-200 min-h-[48px]">Enter a topic above to start Maya's argument...</div>
-              </div>
-              <div class="bg-cyan-500/10 border border-cyan-400/35 rounded-xl p-2.5 space-y-1">
-                <div class="font-bold text-cyan-300 text-[11px]">ULTRON (Logic Side)</div>
-                <div id="debateUltronText" class="text-slate-200 min-h-[48px]">Ultron will counter with pure logic...</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. AI Life Simulator ("What If?" RPG Game) -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-hud text-sm font-bold text-cyan-300">WHAT-IF? LIFE SIMULATOR</h3>
-                <p class="text-[11px] text-slate-400">Every choice shapes your Money, Happiness &amp; Success</p>
-              </div>
-              <button type="button" onclick="resetLifeSim()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-slate-300">Reset</button>
-            </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-              <div class="bg-slate-950 border border-emerald-500/30 rounded-lg p-1.5"><div class="text-slate-400">Money</div><div id="simMoney" class="font-hud font-bold text-emerald-300">50</div></div>
-              <div class="bg-slate-950 border border-pink-500/30 rounded-lg p-1.5"><div class="text-slate-400">Happy</div><div id="simHappy" class="font-hud font-bold text-pink-300">50</div></div>
-              <div class="bg-slate-950 border border-cyan-500/30 rounded-lg p-1.5"><div class="text-slate-400">Success</div><div id="simSuccess" class="font-hud font-bold text-cyan-300">50</div></div>
-            </div>
-            <div id="simScenarioBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-100">Loading scenario...</div>
-            <div id="simChoicesBox" class="grid grid-cols-1 gap-1.5"></div>
-          </div>
-
-          <!-- 3. WhatsApp Chat Vibe & Mood Analyzer -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-pink-300">CHAT VIBE &amp; MOOD DETECTOR</h3>
-              <p class="text-[11px] text-slate-400">Paste any chat to decode real mood &amp; get smart replies</p>
-            </div>
-            <textarea id="vibeChatInput" rows="3" placeholder="Paste friend/crush/boss chat message here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs"></textarea>
-            <button type="button" onclick="analyzeChatVibe()" class="w-full py-2 rounded-xl bg-pink-500/25 border border-pink-400/50 text-xs font-semibold text-pink-200">Analyze Real Mood &amp; Suggest Reply</button>
-          </div>
-
-          <!-- 4. Future-Self Time Capsule (2031 Letter) -->
-          <div class="hud-panel rounded-2xl p-4 space-y-3">
-            <div>
-              <h3 class="font-hud text-sm font-bold text-purple-300">2031 FUTURE TIME CAPSULE</h3>
-              <p class="text-[11px] text-slate-400">Lock a message or dream for your 5-year Future Self</p>
-            </div>
-            <form onsubmit="saveTimeCapsule(event)" class="flex gap-2">
-              <input id="capsuleInput" type="text" required placeholder="Write a message to Future You (2031)..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-purple-500/25 border border-purple-400/50 text-xs font-semibold text-purple-200">Lock 2031</button>
-            </form>
-            <div id="capsuleListBox" class="space-y-1.5 max-h-32 overflow-y-auto scrollbar-thin text-xs"></div>
           </div>
         </div>
       </section>
@@ -2147,8 +1959,15 @@
       saveState();
       renderChat();
       speakText(reply, who);
-      setTimeout(() => {
-        try { window.location.href = app.url; } catch (e) {}
+      setTimeout(async () => {
+        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
+        if (plugin && typeof plugin.launchAppByName === 'function') {
+          try {
+            const res = await plugin.launchAppByName({ appName: app.name });
+            if (res && res.launched) return;
+          } catch (e) {}
+        }
+        if (app.url) { try { window.location.href = app.url; } catch (e) {} }
       }, 650);
       return true;
     }
@@ -2224,6 +2043,26 @@
       }
       return false;
     }
+    async function syncInstalledPhoneApps() {
+      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
+      if (!plugin || typeof plugin.getInstalledApps !== 'function') {
+        showToast('Install the Android APK to auto-scan all installed phone apps.');
+        return;
+      }
+      try {
+        const res = await plugin.getInstalledApps();
+        const apps = res.apps || [];
+        if (apps.length) {
+          apps.forEach(a => {
+            if (!state.phoneApps.some(x => x.name.toLowerCase() === a.name.toLowerCase())) {
+              state.phoneApps.push({ name: a.name, aliases: [a.name.toLowerCase()], url: '', pkg: a.pkg });
+            }
+          });
+          saveState(); renderPhoneApps();
+          showToast(`Scanned ${apps.length} apps on your phone!`);
+        }
+      } catch (e) { showToast('Could not scan apps'); }
+    }
     function tryOpenPhoneApp(cmd) {
       if (trySmartActionCommand(cmd)) return true;
       const lower = cmd.toLowerCase();
@@ -2238,9 +2077,28 @@
           if (idx > bestIdx) { bestIdx = idx; bestMatch = a; }
         });
       });
-      if (!bestMatch) return false;
-      state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
-      return launchAppWithReply(bestMatch.name, who);
+      if (bestMatch) {
+        state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
+        return launchAppWithReply(bestMatch.name, who);
+      }
+      // Fallback: Try Native Android PackageManager launchAppByName directly!
+      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OverlayPlugin;
+      if (plugin && typeof plugin.launchAppByName === 'function') {
+        const guess = lower.replace(/\b(hey|hay|maya|ultron|please|kholo|khol|do|open|chalu|karo|launch|start|app)\b/g, '').trim();
+        if (guess.length >= 2) {
+          if (!requireSubscription()) return true;
+          plugin.launchAppByName({ appName: guess }).then(res => {
+            if (res && res.launched) {
+              const rep = who === 'maya' ? `Okk Boss, ${res.name} khol rahi hoon!` : `Okk Boss, ${res.name} open kar raha hoon.`;
+              state.chats[who].push({ role: 'user', content: cmd, ts: new Date().toLocaleTimeString() });
+              state.chats[who].push({ role: 'assistant', speaker: who, content: rep, ts: new Date().toLocaleTimeString() });
+              saveState(); renderChat(); speakText(rep, who);
+            }
+          }).catch(() => {});
+          return true;
+        }
+      }
+      return false;
     }
     function runVoiceCommand(cmd) {
       if (tryOpenPhoneApp(cmd)) return;
@@ -2770,7 +2628,7 @@
       updateClock(); setInterval(updateClock, 1000);
       drawHologram();
       initParticles();
-      updateListeningUI(); updateHeaderProfile(); updatePlanUI(); applyHudTheme(); fetchLiveWeather(); updateDailyStreak(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); dismissBootSplash();
+      updateListeningUI(); updateHeaderProfile(); updatePlanUI(); applyHudTheme(); fetchLiveWeather(); updateDailyStreak(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer(); dismissBootSplash();
     };
 
     // ================= SCI-FI SFX, STARFIELD, BACKUP & SUBSCRIPTION =================
@@ -2888,7 +2746,7 @@
       if (!state.subscription) state.subscription = { priceInr: 99, ownerCode: 'ANSH30' };
       state.subscription.mode = mode;
       saveState();
-      updatePlanUI(); applyHudTheme(); fetchLiveWeather(); updateDailyStreak(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); dismissBootSplash();
+      updatePlanUI(); applyHudTheme(); fetchLiveWeather(); updateDailyStreak(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer(); dismissBootSplash();
       closeModal();
       showToast(mode === 'owner_free' ? 'Owner Free Edition Active!' : 'Previewing ₹99/mo Public Plan');
     }
@@ -3401,12 +3259,12 @@
       state.expenses.unshift({ id: Date.now(), amt, note, date: new Date().toLocaleDateString() });
       document.getElementById('expAmountInput').value = '';
       document.getElementById('expNoteInput').value = '';
-      saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
       showToast(`₹${amt} expense logged!`);
     }
     function deleteExpense(id) {
       state.expenses = state.expenses.filter(x => x.id !== id);
-      saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
     }
     function renderExpenses() {
       const list = state.expenses || [];
@@ -3427,7 +3285,7 @@
       if (m && /(kharch|spend|spent|expense|diye|laga)/i.test(text)) {
         const amt = parseFloat(m[1]);
         state.expenses.unshift({ id: Date.now(), amt, note: text.slice(0, 60), date: new Date().toLocaleDateString() });
-        saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+        saveState(); renderExpenses(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
         showToast(`Expense ₹${amt} saved automatically!`);
       }
     }
@@ -3469,7 +3327,7 @@
         state.playlist.push({ id, title: f.name.replace(/\.[^.]+$/, ''), cat, url: '', isLocal: true });
       }
       e.target.value = '';
-      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
     }
     function addUrlSong(e) {
       e.preventDefault();
@@ -3482,7 +3340,7 @@
       state.playlist.push({ id: Date.now(), title, cat, url, isLocal: false });
       document.getElementById('songTitleInput').value = '';
       document.getElementById('songUrlInput').value = '';
-      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
       showToast(`${title} added to playlist!`);
     }
     let synthMusicTimer = null;
@@ -3547,7 +3405,7 @@
     }
     function deletePlaylistSong(id) {
       state.playlist = state.playlist.filter(s => s.id !== id);
-      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderPlaylist(); renderDailySpark(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
     }
     function playMoodStation(query) {
       if (!requireSubscription()) return;
@@ -3684,9 +3542,9 @@
       document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${cards.length}`;
     }
     function flipFlashcard() {
-      if (!requireSubscription()) return; fcFlipped = !fcFlipped; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
-    function nextFlashcard() { fcIdx++; fcFlipped = false; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
-    function prevFlashcard() { fcIdx--; fcFlipped = false; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
+      if (!requireSubscription()) return; fcFlipped = !fcFlipped; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer(); }
+    function nextFlashcard() { fcIdx++; fcFlipped = false; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer(); }
+    function prevFlashcard() { fcIdx--; fcFlipped = false; renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer(); }
     function addFlashcard(e) {
       e.preventDefault();
       if (!requireSubscription()) return;
@@ -3697,7 +3555,7 @@
       document.getElementById('fcQInput').value = '';
       document.getElementById('fcAInput').value = '';
       fcIdx = state.flashcards.length - 1; fcFlipped = false;
-      saveState(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderFlashcard(); updateStudyXpUI(); loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
       showToast('Flashcard added!');
     }
 
@@ -3767,7 +3625,7 @@
         showToast(`Galat! Sahi jawab: ${item.opts[item.ans]}`);
       }
       studyQIdx++;
-      loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      loadSubjectQuiz(); initKidsCanvas(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
     }
     function launchStudyAi(mode) {
       if (!requireSubscription()) return;
@@ -3844,16 +3702,16 @@
       if (!name) return;
       state.groceries.unshift({ id: Date.now(), name, done: false });
       document.getElementById('groceryInput').value = '';
-      saveState(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
     }
     function toggleGrocery(id) {
       if (!requireSubscription()) return;
       const g = state.groceries.find(x => x.id === id);
-      if (g) { g.done = !g.done; saveState(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules(); }
+      if (g) { g.done = !g.done; saveState(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer(); }
     }
     function deleteGrocery(id) {
       state.groceries = state.groceries.filter(x => x.id !== id);
-      saveState(); renderGroceries(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
+      saveState(); renderGroceries(); initDeviceTelemetry(); drawCyberEqualizer();
     }
     function renderGroceries() {
       const box = document.getElementById('groceryListBox');
@@ -3868,72 +3726,6 @@
         </div>
       `).join('');
     }
-
-
-    // ================= 14. CYBER UTILITIES (SOCIAL, HEALTH, PASSWORD, CONVERTER) =================
-    function genSocialContent(type) {
-      if (!requireSubscription()) return;
-      const topic = document.getElementById('socialTopicInput')?.value.trim() || 'Attitude & Success';
-      const map = {
-        reel: `Write 5 viral Instagram Reel captions with emojis on "${topic}" in Hinglish.`,
-        yt: `Generate a viral YouTube Shorts title, description, and 15 trending hashtags for "${topic}".`,
-        bio: `Create 3 stylish VIP Instagram Bio ideas for "${topic}".`,
-        wa: `Write 3 short, catchy WhatsApp Status lines on "${topic}" in Hinglish.`
-      };
-      navigateTo('brain');
-      document.getElementById('chatInput').value = map[type];
-      sendChatMessage();
-    }
-    function renderWater() {
-      const el = document.getElementById('waterCounterBadge');
-      if (el) el.textContent = `${state.waterGlasses || 0} / 8 Glasses`;
-    }
-    function addWaterGlass() {
-      if (!requireSubscription()) return;
-      state.waterGlasses = (state.waterGlasses || 0) + 1;
-      saveState(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
-      showToast(`Hydration: ${state.waterGlasses}/8 Glasses!`);
-    }
-    function resetWater() {
-      if (!requireSubscription()) return;
-      state.waterGlasses = 0; saveState(); renderWater(); initDeviceTelemetry(); drawCyberEqualizer(); renderLifeSim(); renderTimeCapsules();
-    }
-    function calcBmi() {
-      if (!requireSubscription()) return;
-      const w = parseFloat(document.getElementById('bmiWeight').value) || 0;
-      const h = (parseFloat(document.getElementById('bmiHeight').value) || 1) / 100;
-      const bmi = w / (h * h);
-      const cat = bmi < 18.5 ? 'Underweight' : (bmi < 25 ? 'Normal' : (bmi < 30 ? 'Overweight' : 'Obese'));
-      document.getElementById('bmiResultText').textContent = `BMI: ${bmi.toFixed(1)} (${cat})`;
-    }
-    function generateCyberPassword() {
-      if (!requireSubscription()) return;
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
-      let pass = '';
-      for (let i = 0; i < 14; i++) pass += chars[Math.floor(Math.random() * chars.length)];
-      document.getElementById('genPassOutput').value = pass;
-    }
-    function copyGenPass() {
-      const el = document.getElementById('genPassOutput');
-      if (!el || !el.value) return;
-      el.select();
-      try { document.execCommand('copy'); showToast('Password copied!'); } catch (e) {}
-    }
-    function runUnitConvert() {
-      if (!requireSubscription()) return;
-      const v = parseFloat(document.getElementById('convInputVal').value) || 0;
-      const m = document.getElementById('convModeSelect').value;
-      const resMap = {
-        usd_inr: `₹${(v * 84.5).toFixed(2)}`,
-        inr_usd: `$${(v / 84.5).toFixed(2)}`,
-        km_mi: `${(v * 0.621371).toFixed(2)} Miles`,
-        kg_lb: `${(v * 2.20462).toFixed(2)} lbs`,
-        c_f: `${((v * 9) / 5 + 32).toFixed(1)} °F`
-      };
-      document.getElementById('convResultText').textContent = `Result: ${resMap[m] || ''}`;
-    }
-
-
     // ================= DEVICE TELEMETRY, AUDIO EQUALIZER, NEON QR & RASHIFAL =================
     async function initDeviceTelemetry() {
       const badge = document.getElementById('liveTelemetryBadge');
@@ -3964,124 +3756,6 @@
       }
       requestAnimationFrame(drawCyberEqualizer);
     }
-    function generateNeonQr() {
-      if (!requireSubscription()) return;
-      const txt = document.getElementById('qrTextInput')?.value.trim();
-      if (!txt) { showToast('Enter link or text for QR!'); return; }
-      const box = document.getElementById('qrOutputBox');
-      box.innerHTML = '';
-      box.classList.remove('hidden');
-      try {
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(box, { text: txt, width: 140, height: 140, colorDark: '#020b24', colorLight: '#ffffff' });
-        } else {
-          box.innerHTML = '<div class="text-xs text-slate-900 p-2">QR library offline</div>';
-        }
-      } catch (e) { showToast('QR error'); }
-    }
-    function askRashifal() {
-      if (!requireSubscription()) return;
-      const r = document.getElementById('rashiSelect')?.value || 'Mesh';
-      navigateTo('brain');
-      document.getElementById('chatInput').value = `Aaj ka "${r}" Rashifal aur lucky tip interesting Hinglish me batao!`;
-      sendChatMessage();
-    }
-    function decodeDream() {
-      if (!requireSubscription()) return;
-      const d = document.getElementById('dreamInput')?.value.trim() || 'Aasman me udna';
-      navigateTo('brain');
-      document.getElementById('chatInput').value = `Maine sapne me "${d}" dekha. Iska psychological aur interesting meaning Hinglish me batao!`;
-      sendChatMessage();
-    }
-
-
-    // ================= 15. UNIQUE AI LAB (DEBATE, LIFE SIM, CHAT VIBE, TIME CAPSULE) =================
-    async function startAiDebate() {
-      if (!requireSubscription()) return;
-      const topic = document.getElementById('debateTopicInput')?.value.trim() || 'Job vs Business';
-      const mayaBox = document.getElementById('debateMayaText');
-      const ultronBox = document.getElementById('debateUltronText');
-      mayaBox.textContent = 'Maya is preparing her argument...';
-      ultronBox.textContent = 'Waiting for Maya...';
-      try {
-        const mRep = await fetchAssistantReply('maya', topic, null, 'DEBATE MODE: Argue passionately from the HEART / emotional & happiness perspective in 2 short Hinglish sentences.');
-        mayaBox.textContent = mRep;
-        speakText(mRep, 'maya');
-        const uRep = await fetchAssistantReply('ultron', `Topic: ${topic}. Maya argued: "${mRep}". Counter her strictly from the LOGIC / money / discipline side in 2 short Hinglish sentences.`, null, 'DEBATE MODE: Be sharp and logical.');
-        ultronBox.textContent = uRep;
-        setTimeout(() => speakText(uRep, 'ultron'), 2200);
-      } catch (e) {
-        mayaBox.textContent = e.message;
-        ultronBox.textContent = 'Add Gemini API key in 8. Deploy to run live AI debates.';
-      }
-    }
-
-    const LIFE_SCENARIOS = [
-      { q: 'Aapko ek side-hustle app idea aaya hai par exams bhi paas hain. Kya karoge?', opts: [
-        { t: 'Roz 1 ghanta coding + baaki time padhai', m: 15, h: 10, s: 20 },
-        { t: 'Sirf Netflix & chill, baad me dekhenge', m: -10, h: 15, s: -15 },
-        { t: 'Saari neend chhod kar sirf kaam', m: 20, h: -20, s: 10 }
-      ]},
-      { q: 'Dost ne ek risky crypto/trading tip di hai. Aapka step?', opts: [
-        { t: 'Pehle khud research aur paper-trade karunga', m: 10, h: 5, s: 15 },
-        { t: 'Bina soche saare paise laga dunga', m: -25, h: -15, s: -10 },
-        { t: 'Ignore karke apni skill upgrade karunga', m: 15, h: 10, s: 20 }
-      ]}
-    ];
-    let simStats = { m: 50, h: 50, s: 50, idx: 0 };
-    function renderLifeSim() {
-      document.getElementById('simMoney').textContent = simStats.m;
-      document.getElementById('simHappy').textContent = simStats.h;
-      document.getElementById('simSuccess').textContent = simStats.s;
-      const sc = LIFE_SCENARIOS[simStats.idx % LIFE_SCENARIOS.length];
-      document.getElementById('simScenarioBox').textContent = sc.q;
-      document.getElementById('simChoicesBox').innerHTML = sc.opts.map((o, i) => `
-        <button type="button" onclick="pickLifeChoice(${i})" class="py-2 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-xs text-left text-slate-200">${escapeHtml(o.t)}</button>
-      `).join('');
-    }
-    function pickLifeChoice(i) {
-      if (!requireSubscription()) return;
-      const sc = LIFE_SCENARIOS[simStats.idx % LIFE_SCENARIOS.length];
-      const ch = sc.opts[i];
-      simStats.m = Math.max(0, Math.min(100, simStats.m + ch.m));
-      simStats.h = Math.max(0, Math.min(100, simStats.h + ch.h));
-      simStats.s = Math.max(0, Math.min(100, simStats.s + ch.s));
-      simStats.idx++;
-      playHudBeep(780, 0.06);
-      renderLifeSim();
-    }
-    function resetLifeSim() { simStats = { m: 50, h: 50, s: 50, idx: 0 }; renderLifeSim(); }
-
-    function analyzeChatVibe() {
-      if (!requireSubscription()) return;
-      const chat = document.getElementById('vibeChatInput')?.value.trim();
-      if (!chat) { showToast('Paste a chat message first!'); return; }
-      navigateTo('brain');
-      document.getElementById('chatInput').value = `Analyze the hidden mood, tone, interest level, and sarcasm of this message, and suggest 2 smart replies in Hinglish:\n"${chat}"`;
-      sendChatMessage();
-    }
-
-    function saveTimeCapsule(e) {
-      e.preventDefault();
-      if (!requireSubscription()) return;
-      const txt = document.getElementById('capsuleInput')?.value.trim();
-      if (!txt) return;
-      state.timeCapsules.unshift({ id: Date.now(), text: txt, created: new Date().toLocaleDateString(), unlockYear: 2031 });
-      document.getElementById('capsuleInput').value = '';
-      saveState(); renderTimeCapsules();
-      showToast('Locked in 2031 Time Capsule!');
-    }
-    function renderTimeCapsules() {
-      const box = document.getElementById('capsuleListBox');
-      if (!box) return;
-      box.innerHTML = (state.timeCapsules || []).length ? state.timeCapsules.map(c => `
-        <div class="bg-slate-950 border border-purple-500/30 rounded-lg px-3 py-2">
-          <div class="text-slate-200">${escapeHtml(c.text)}</div>
-          <div class="text-[10px] text-purple-300 mt-0.5">Created: ${c.created} • Target: ${c.unlockYear}</div>
-        </div>
-      `).join('') : '<div class="text-xs text-slate-500">No 2031 capsules locked yet.</div>';
-    }
-
   </script>
 </body>
 </html>
