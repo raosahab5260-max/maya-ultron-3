@@ -42,13 +42,57 @@ jobs:
             cp android-native-overlay/OverlayPlugin.java "$PKG_DIR/"
             cat << 'JAVA' > "$PKG_DIR/MainActivity.java"
           package com.mayaultron.assistant;
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.webkit.GeolocationPermissions;
+          import android.webkit.PermissionRequest;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
+          import java.util.ArrayList;
+          import java.util.List;
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(OverlayPlugin.class);
                   super.onCreate(savedInstanceState);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      List<String> perms = new ArrayList<>();
+                      perms.add(Manifest.permission.CAMERA);
+                      perms.add(Manifest.permission.RECORD_AUDIO);
+                      perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                      perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+                      if (Build.VERSION.SDK_INT >= 33) {
+                          perms.add(Manifest.permission.POST_NOTIFICATIONS);
+                          perms.add(Manifest.permission.READ_MEDIA_IMAGES);
+                          perms.add(Manifest.permission.READ_MEDIA_VIDEO);
+                          perms.add(Manifest.permission.READ_MEDIA_AUDIO);
+                      } else {
+                          perms.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+                      }
+                      List<String> missing = new ArrayList<>();
+                      for (String p : perms) {
+                          if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) missing.add(p);
+                      }
+                      if (!missing.isEmpty()) {
+                          ActivityCompat.requestPermissions(this, missing.toArray(new String[0]), 101);
+                      }
+                  }
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              runOnUiThread(() -> request.grant(request.getResources()));
+                          }
+                          @Override
+                          public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                              callback.invoke(origin, true, false);
+                          }
+                      });
+                  }
               }
           }
           JAVA
@@ -56,8 +100,8 @@ jobs:
       - name: Add Permissions and Overlay Service to Manifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
-            sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" \/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>\n    <queries><intent><action android:name="android.intent.action.MAIN" \/><category android:name="android.intent.category.LAUNCHER" \/><\/intent><\/queries>\n    <application/' "$MANIFEST"
+          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-feature android:name="android.hardware.camera" android:required="false" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" \/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" \/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>\n    <queries><intent><action android:name="android.intent.action.MAIN" \/><category android:name="android.intent.category.LAUNCHER" \/><\/intent><\/queries>\n    <application/' "$MANIFEST"
           fi
           if ! grep -q "FloatingCoreService" "$MANIFEST"; then
             sed -i 's/<\/application>/    <service android:name=".FloatingCoreService" android:foregroundServiceType="dataSync" android:exported="false" \/>\n    <\/application>/' "$MANIFEST"
