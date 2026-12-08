@@ -190,6 +190,46 @@
     .section-panel .flex:has(> input), #appModal .flex:has(> input) { flex-wrap: wrap; }
     #chatInput { min-height: 54px !important; font-size: 15px !important; }
     button, a, select, input, textarea { touch-action: pan-y manipulation; }
+    /* CINEMATIC SCI-FI COCKPIT INTERFACE UPGRADE */
+    .hud-grid-bg {
+      background-color: #020817;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(0, 229, 255, 0.14), transparent 38%),
+        radial-gradient(circle at 82% 80%, rgba(236, 72, 153, 0.12), transparent 42%),
+        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .hud-panel {
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 229, 255, 0.12), inset 0 1px 0 rgba(165, 243, 252, 0.22);
+      border-radius: 1.15rem;
+    }
+    header.hud-panel {
+      border-bottom: 1px solid rgba(0, 229, 255, 0.45);
+      box-shadow: 0 4px 28px rgba(0, 229, 255, 0.18);
+    }
+    .nav-tab.active, .nav-tab:hover {
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.18), rgba(168, 85, 247, 0.12));
+      border-left: 2px solid #00e5ff;
+    }
+    @keyframes scanSweep {
+      0% { transform: translateY(-100%); opacity: 0; }
+      15% { opacity: 0.35; }
+      85% { opacity: 0.35; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    .cyber-scan-line {
+      position: fixed; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.55), rgba(236, 72, 153, 0.45), transparent);
+      pointer-events: none; z-index: 5; animation: scanSweep 9s linear infinite; will-change: transform;
+    }
+    .font-hud { text-shadow: 0 0 12px rgba(0, 229, 255, 0.32); }
+    .hud-panel {
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .holo-avatar-float {
+      filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.35));
+    }
   </style>
 </head>
 <body class="hud-grid-bg flex flex-col min-h-screen">
@@ -202,6 +242,7 @@
     <div class="text-[11px] text-cyan-400/80 tracking-widest mt-1">INITIALIZING NEURAL CORE...</div>
   </div>
   <canvas id="bgParticlesCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-85"></canvas>
+  <div class="cyber-scan-line"></div>
 
 
 
@@ -327,6 +368,9 @@
           </button>
           <button data-tab="family" onclick="navigateTo('family')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
             <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> 13. Family &amp; Pro</span>
+          </button>
+          <button data-tab="ultra" onclick="navigateTo('ultra')" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition">
+            <span class="flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-amber-300"></i> 14. Ultra Lab (55+)</span>
           </button>
         </nav>
       </div>
@@ -1399,6 +1443,38 @@
             </div>
             <button type="button" onclick="launchInterviewSim()" class="px-4 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs text-amber-200 font-semibold">Start Viva / Interview</button>
           </div>
+          <div class="bg-slate-950/75 border border-cyan-500/35 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-hud text-xs font-bold tracking-wider text-cyan-300">STUDENT NEURAL EXAM LAB (6 PRO TOOLS)</div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200">ZERO LAG</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+              <button type="button" onclick="launchCopyChecker()" class="p-3 rounded-xl bg-pink-500/15 border border-pink-400/40 text-left hover:border-pink-300 transition">
+                <div class="font-bold text-pink-200">1. Copy &amp; Mistake Checker</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Handwritten solution scan + marks estimate</div>
+              </button>
+              <button type="button" onclick="launchSpacedRevision()" class="p-3 rounded-xl bg-purple-500/15 border border-purple-400/40 text-left hover:border-purple-300 transition">
+                <div class="font-bold text-purple-200">2. Spaced-Revision Alarm</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">1-Day, 3-Day &amp; 7-Day active recall</div>
+              </button>
+              <button type="button" onclick="launchConceptVisualizer()" class="p-3 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-left hover:border-cyan-300 transition">
+                <div class="font-bold text-cyan-200">3. 3D Formula Visualizer</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Interactive Sine, Projectile &amp; Parabola</div>
+              </button>
+              <button type="button" onclick="launchTeacherPomodoro()" class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-left hover:border-emerald-300 transition">
+                <div class="font-bold text-emerald-200">4. 30m Teacher Pomodoro</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">25m study + 5m Maya rapid quiz</div>
+              </button>
+              <button type="button" onclick="launchPyqPredictor()" class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-left hover:border-amber-300 transition">
+                <div class="font-bold text-amber-200">5. PYQ Pattern Predictor</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Board / JEE / NEET expected questions</div>
+              </button>
+              <button type="button" onclick="launchExamHallMock()" class="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-left hover:border-rose-300 transition">
+                <div class="font-bold text-rose-200">6. Exam Hall Mock (+4/-1)</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Full-screen timed negative-marking test</div>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1480,6 +1556,31 @@
           </div>
         </div>
       </section>
+
+      <!-- ================= 14. ULTRA LAB (50 FUTURISTIC FEATURES) ================= -->
+      <section id="sec-ultra" class="section-panel hidden space-y-4">
+        <div class="hud-panel rounded-2xl p-4 md:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/20 pb-3">
+            <div>
+              <h2 class="font-hud text-base font-bold text-amber-300">14. ULTRA LAB — 55 FUTURISTIC SUPERPOWERS</h2>
+              <p class="text-xs text-slate-400">Har category ke 50 next-level tools — ek tap mein launch karein.</p>
+            </div>
+            <span id="ultraCountBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold">50 Features Ready</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="ultraSearchInput" type="text" oninput="renderUltraLabGrid()" placeholder="Search 50 features (e.g. AR, Podcast, Munim, Alarm, SOS)..." class="flex-1 min-w-0 bg-slate-950/80 border border-slate-700 rounded-xl" />
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-thin pb-1 text-xs">
+            <button type="button" onclick="setUltraCat('all')" class="px-3 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 font-semibold shrink-0">All (55)</button>
+            <button type="button" onclick="setUltraCat('ar')" class="px-3 py-1.5 rounded-xl bg-pink-500/20 border border-pink-400/40 text-pink-200 shrink-0">AR &amp; Vision (10)</button>
+            <button type="button" onclick="setUltraCat('voice')" class="px-3 py-1.5 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 shrink-0">Voice &amp; Brain (10)</button>
+            <button type="button" onclick="setUltraCat('career')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 shrink-0">Career &amp; Money (10)</button>
+            <button type="button" onclick="setUltraCat('safety')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 shrink-0">Safety &amp; Army (10)</button>
+            <button type="button" onclick="setUltraCat('health')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 shrink-0">Health &amp; Legacy (10)</button>
+          </div>
+          <div id="ultraLabGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1493,6 +1594,7 @@
     </button>
     <button onclick="launchPlasmaVoiceOrb()" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-purple-200 hover:bg-white/10 transition shrink-0" title="Plasma Orb">Orb</button>
     <button onclick="navigateTo('tasks')" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-emerald-200 hover:bg-white/10 transition shrink-0" title="Tasks">Tasks</button>
+    <button onclick="navigateTo('ultra')" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-amber-200 hover:bg-white/10 transition shrink-0" title="50+ Ultra Features">50+ Lab</button>
   </footer>
 
   <!-- GEMINI LIVE STYLE FULL-FOCUS ORB OVERLAY -->
@@ -2795,7 +2897,16 @@
     }
     function saveApiKey(id) { state.apiKeys[id] = document.getElementById(`keyInput_${id}`).value.trim(); saveState(); renderApiKeys(); syncKeyToNativeOverlay(); showToast(`${id.toUpperCase()} saved`); }
 
-    function openConfirmModal(title, message, onConfirm, extraHtml = '') {
+    function openModal(title, html) {
+      const m = document.getElementById('appModal');
+      if (!m) return;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalActions').innerHTML = '<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs">Close</button>';
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+        function openConfirmModal(title, message, onConfirm, extraHtml = '') {
       const m = document.getElementById('appModal');
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = `<p>${escapeHtml(message)}</p>${extraHtml}`;
@@ -2903,7 +3014,12 @@
         saveState(); showToast('Settings saved');
       }, `<input id="setNameInput" type="text" value="${escapeHtml(state.userProfile.name)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />`);
     }
-    function closeModal() { const m = document.getElementById('appModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function closeModal() {
+      const m = document.getElementById('appModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      if (typeof stopWorkoutCam === 'function') stopWorkoutCam();
+      if (typeof stopQrCameraScan === 'function') stopQrCameraScan();
+    }
 
     // ================= 3D HOLOGRAPHIC GLOBE & MEMORY GRAPH =================
     let lastHoloTs = 0;
@@ -3241,11 +3357,13 @@
     }
     let ambientCtx = null;
     let ambientOsc = null;
+    let ambientBeatTimer = null;
     function toggleAmbientMusic() {
       if (!requireSubscription()) return;
       const btn = document.getElementById('ambientPlayBtn');
-      if (ambientOsc) {
-        try { ambientOsc.stop(); ambientCtx.close(); } catch (e) {}
+      if (ambientOsc || ambientBeatTimer) {
+        if (ambientBeatTimer) { clearInterval(ambientBeatTimer); ambientBeatTimer = null; }
+        try { if (ambientOsc && ambientOsc.stop) ambientOsc.stop(); if (ambientCtx) ambientCtx.close(); } catch (e) {}
         ambientOsc = null; ambientCtx = null;
         if (btn) btn.textContent = 'Play Focus Beat';
         showToast('Focus Beat Stopped');
@@ -3255,15 +3373,102 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         ambientCtx = new AC();
         const mode = document.getElementById('ambientModeSelect')?.value || 'space';
-        ambientOsc = ambientCtx.createOscillator();
-        const gain = ambientCtx.createGain();
-        ambientOsc.type = mode === 'space' ? 'sine' : 'triangle';
-        ambientOsc.frequency.setValueAtTime(mode === 'space' ? 110 : 146.8, ambientCtx.currentTime);
-        gain.gain.setValueAtTime(0.05, ambientCtx.currentTime);
-        ambientOsc.connect(gain); gain.connect(ambientCtx.destination);
-        ambientOsc.start();
+        const master = ambientCtx.createDynamicsCompressor();
+        master.threshold.value = -14;
+        master.knee.value = 12;
+        master.ratio.value = 12;
+        master.attack.value = 0.003;
+        master.release.value = 0.2;
+        const hpGuard = ambientCtx.createBiquadFilter();
+        hpGuard.type = 'highpass';
+        hpGuard.frequency.value = 85;
+        const masterGain = ambientCtx.createGain();
+        masterGain.gain.value = 0.26;
+        const warmFilter = ambientCtx.createBiquadFilter();
+        warmFilter.type = 'lowpass';
+        warmFilter.frequency.value = 920;
+        warmFilter.connect(hpGuard);
+        hpGuard.connect(master);
+        master.connect(masterGain);
+        masterGain.connect(ambientCtx.destination);
+
+        // Soft studio rain / vinyl noise texture
+        const bufSize = ambientCtx.sampleRate * 2;
+        const noiseBuf = ambientCtx.createBuffer(1, bufSize, ambientCtx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = data[i];
+          data[i] *= 0.25;
+        }
+        const noiseSrc = ambientCtx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        noiseSrc.loop = true;
+        const noiseFilt = ambientCtx.createBiquadFilter();
+        noiseFilt.type = 'lowpass'; noiseFilt.frequency.value = 1100;
+        const noiseGain = ambientCtx.createGain();
+        noiseGain.gain.value = mode === 'rain' ? 0.075 : 0.028;
+        noiseSrc.connect(noiseFilt); noiseFilt.connect(noiseGain); noiseGain.connect(masterGain);
+        noiseSrc.start();
+        ambientOsc = noiseSrc;
+
+        // Warm Lo-Fi chord progression + soft kick/hat groove
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 329.63]  // G6
+        ];
+        let step = 0;
+        const playStep = () => {
+          if (!ambientCtx) return;
+          const now = ambientCtx.currentTime;
+          if (step % 4 === 0) {
+            const chord = chords[Math.floor(step / 4) % chords.length];
+            chord.forEach((freq) => {
+              const o = ambientCtx.createOscillator();
+              const g = ambientCtx.createGain();
+              o.type = mode === 'space' ? 'sine' : 'triangle';
+              o.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.032, now + 0.18);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+              o.connect(g); g.connect(warmFilter);
+              o.start(now); o.stop(now + 2.25);
+            });
+          }
+          // Soft Lo-Fi Kick on beats 0 & 2
+          if (step % 2 === 0 && mode !== 'rain') {
+            const k = ambientCtx.createOscillator();
+            const kg = ambientCtx.createGain();
+            k.type = 'sine';
+            k.frequency.setValueAtTime(115, now);
+            k.frequency.exponentialRampToValueAtTime(68, now + 0.12);
+            kg.gain.setValueAtTime(0.14, now);
+            kg.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            k.connect(kg); kg.connect(master);
+            k.start(now); k.stop(now + 0.26);
+          }
+          // Soft brushed hi-hat on off-beats
+          if (step % 2 === 1 && mode !== 'rain') {
+            const hat = ambientCtx.createBufferSource();
+            hat.buffer = noiseBuf;
+            const hf = ambientCtx.createBiquadFilter();
+            hf.type = 'highpass'; hf.frequency.value = 5500;
+            const hg = ambientCtx.createGain();
+            hg.gain.setValueAtTime(0.022, now);
+            hg.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            hat.connect(hf); hf.connect(hg); hg.connect(master);
+            hat.start(now); hat.stop(now + 0.07);
+          }
+          step++;
+        };
+        playStep();
+        ambientBeatTimer = setInterval(playStep, 550);
         if (btn) btn.textContent = 'Stop Focus Beat';
-        showToast('Offline Focus Synth Playing');
+        showToast('Studio Lo-Fi Focus Beat Playing');
       } catch (e) { showToast('Audio unavailable'); }
     }
     const QUIZ_BANK = [
@@ -4178,47 +4383,59 @@
     let camFacing = 'environment';
     async function openCameraVision() {
       if (!requireSubscription()) return;
-      const html = `
-        <div class="space-y-2.5">
-          <div class="relative rounded-xl overflow-hidden border border-cyan-400/50 bg-black">
-            <video id="visionVideoEl" autoplay playsinline class="w-full max-h-56 object-cover"></video>
-            <!-- AR Iron-Man Targeting Crosshair HUD -->
+      let ov = document.getElementById('fullCameraOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'fullCameraOverlay';
+        ov.className = 'fixed inset-0 z-[86] bg-black flex flex-col';
+        ov.innerHTML = `
+          <div class="relative flex-1 min-h-0 bg-black overflow-hidden">
+            <video id="visionVideoEl" autoplay playsinline class="w-full h-full object-cover"></video>
+            <div class="pointer-events-none absolute top-0 inset-x-0 p-3 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent">
+              <div id="arHudTelemetry" class="text-[11px] font-hud text-cyan-300 bg-black/70 px-2.5 py-1 rounded-lg border border-cyan-500/40">AR HUD • HDG 000°</div>
+              <button type="button" onclick="stopVisionCam()" class="pointer-events-auto px-3.5 py-1.5 rounded-xl bg-rose-600/85 text-white text-xs font-bold">Close ✕</button>
+            </div>
             <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div class="w-28 h-28 rounded-full border-2 border-dashed border-cyan-400/80 animate-spin flex items-center justify-center">
-                <div class="w-12 h-12 rounded-full border border-pink-400/80"></div>
+              <div class="w-36 h-36 rounded-full border-2 border-dashed border-cyan-400/80 animate-spin flex items-center justify-center">
+                <div class="w-16 h-16 rounded-full border border-pink-400/80"></div>
               </div>
-              <div id="arHudTelemetry" class="absolute top-2 left-2 text-[9px] font-hud text-cyan-300 bg-black/70 px-2 py-0.5 rounded">AR HUD • HDG 000°</div>
-              <div id="agentHighlightCallout" class="hidden absolute bottom-2 left-2 right-2 text-[10px] font-bold text-amber-200 bg-black/80 border border-amber-400/70 px-2 py-1 rounded-lg">TARGET LOCKED -> Inspecting Center Zone</div>
+              <div id="agentHighlightCallout" class="hidden absolute bottom-3 left-3 right-3 text-[11px] font-bold text-amber-200 bg-black/85 border border-amber-400/70 px-3 py-1.5 rounded-xl">TARGET LOCKED -> Inspecting Center Zone</div>
             </div>
           </div>
-          <input id="visionPromptInput" type="text" value="Dekho mere saamne kya hai aur Hinglish me batao!" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
-          <div class="flex gap-2">
-            <button type="button" onclick="flipVisionCam()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200">Flip Camera</button>
-            <button type="button" onclick="captureVisionAndAsk()" class="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-cyan-500 text-white font-bold text-xs">Capture &amp; Ask</button>
-            <button type="button" onclick="saveArHudPhoto()" class="px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 font-semibold text-xs">Save HUD</button>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="astraLiveBtn" onclick="toggleAstraLiveVision()" class="flex-1 py-1.5 rounded-lg bg-purple-500/25 border border-purple-400/50 text-purple-200 font-semibold text-xs">Astra Live: OFF</button>
-            <button type="button" onclick="runVisualInterpreter()" class="flex-1 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-semibold text-xs">Visual Interpreter</button>
-            <button type="button" onclick="showAgentHighlightOverlay()" class="px-3 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-200 font-semibold text-xs">Highlight</button>
-            <button type="button" onclick="captureFaceMood()" class="flex-1 py-1.5 rounded-lg bg-pink-500/30 border border-pink-400/60 text-pink-100 font-bold text-xs">Read Face Mood</button>
-          </div>
-        </div>
-      `;
-      openConfirmModal('Live Camera Vision (Maya/Ultron Eye)', 'Point camera and tap Capture:', () => { stopVisionCam(); }, html);
-      document.getElementById('modalConfirmBtn').textContent = 'Close';
+          <div class="bg-slate-950/90 border-t border-cyan-500/35 p-3 space-y-2 shrink-0">
+            <input id="visionPromptInput" type="text" value="Dekho mere saamne kya hai aur Hinglish me batao!" class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-thin pb-0.5 text-xs">
+              <button type="button" onclick="captureVisionAndAsk()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-cyan-500 text-white font-bold shrink-0">Capture &amp; Ask</button>
+              <button type="button" onclick="flipVisionCam()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 shrink-0">Flip</button>
+              <button type="button" onclick="saveArHudPhoto()" class="px-3 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 font-semibold shrink-0">Save HUD</button>
+              <button type="button" id="astraLiveBtn" onclick="toggleAstraLiveVision()" class="px-3 py-2 rounded-xl bg-purple-500/25 border border-purple-400/50 text-purple-200 font-semibold shrink-0">Astra Live: OFF</button>
+              <button type="button" onclick="runVisualInterpreter()" class="px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-semibold shrink-0">Interpreter</button>
+              <button type="button" onclick="showAgentHighlightOverlay()" class="px-3 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-200 font-semibold shrink-0">Highlight</button>
+              <button type="button" onclick="captureFaceMood()" class="px-3 py-2 rounded-xl bg-pink-500/30 border border-pink-400/60 text-pink-100 font-bold shrink-0">Face Mood</button>
+            </div>
+          </div>`;
+        document.body.appendChild(ov);
+      }
+      ov.classList.remove('hidden');
       startVisionCam();
     }
     async function startVisionCam() {
-      stopVisionCam();
+      stopVisionCam(true);
       try {
         camStream = await requestCameraStream(camFacing);
         const v = document.getElementById('visionVideoEl');
         if (v) v.srcObject = camStream;
-      } catch (e) { showToast('Camera permission required.'); }
+      } catch (e) {
+        explainCameraError(e);
+      }
     }
-    function stopVisionCam() {
+    function stopVisionCam(keepOverlay) {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      if (!keepOverlay) {
+        const ov = document.getElementById('fullCameraOverlay');
+        if (ov) ov.classList.add('hidden');
+        if (typeof astraTimer !== 'undefined' && astraTimer) { clearInterval(astraTimer); astraTimer = null; }
+      }
     }
     function flipVisionCam() {
       camFacing = camFacing === 'environment' ? 'user' : 'environment';
@@ -6301,6 +6518,581 @@ ${text}` }] }]
       } catch (e) {
         out.textContent = 'Live search offline or blocked: ' + e.message;
       }
+    }
+
+  
+    // ================= 52. 50 FUTURISTIC ULTRA LAB FEATURES =================
+    let ultraActiveCat = 'all';
+    const ULTRA_50 = [
+      { id: 1, cat: 'ar', name: '3D Room Interior Designer', desc: 'Room scan karke furniture & neon light ideas dein.', mode: 'cam', prompt: '3D Room Interior Designer: Is room ko dekho aur furniture, color palette, aur futuristic lighting placement suggest karo.' },
+      { id: 2, cat: 'ar', name: 'AR Tattoo & Hairstyle Try-On', desc: 'Camera par hairstyle, beard ya tattoo style advice.', mode: 'cam', prompt: 'Style & Look Try-On: Mera face/hand dekho aur best hairstyle, beard ya tattoo design Hinglish me suggest karo.' },
+      { id: 3, cat: 'ar', name: 'Micro-Expression Confidence Radar', desc: 'Chehre se confidence & hesitation score check karein.', mode: 'cam', prompt: 'Micro-Expression Radar: Chehre ke expression se confidence score 0 to 100 aur calmness tips batao.' },
+      { id: 4, cat: 'ar', name: 'Sign-Language to Voice', desc: 'Haath ke isharon ko samajh kar bol kar sunayein.', mode: 'cam', prompt: 'Sign Language Interpreter: Is image me haath ka ishara ya gesture dekho aur uska matlab Hinglish me batao.' },
+      { id: 5, cat: 'ar', name: 'Car/Bike Engine Part Scanner', desc: 'Engine/bonnet parts ki pehchan aur health check.', mode: 'cam', prompt: 'Auto Mechanic Scanner: Is bike/car part ko identify karo aur maintenance tip batao.' },
+      { id: 6, cat: 'ar', name: 'Board-to-Notes & Diagram Decoder', desc: 'Blackboard ya kitab ka diagram turant samjhein.', mode: 'cam', prompt: 'Diagram Decoder: Is board/book diagram ko step-by-step aasan Hinglish me samjhao.' },
+      { id: 7, cat: 'ar', name: 'Night Vision Contrast HUD', desc: 'Andhere me camera par clear outline boost.', mode: 'nightcam' },
+      { id: 8, cat: 'ar', name: 'Sky & Star-Map Guide', desc: 'Raat ke aasmaan aur constellations ki jankari.', mode: 'ai', ph: 'Apna city ya direction likhein (e.g. Jaipur 9 PM)...', sys: 'Give a crisp Hinglish stargazing guide for visible constellations, planets, and Moon phase for: ' },
+      { id: 9, cat: 'ar', name: 'Outfit Color-Match Stylist', desc: 'Kapdon ke saath matching shoes/watch bataye.', mode: 'cam', prompt: 'Outfit Stylist: Mere kapde dekho aur matching jeans, shoes, aur watch colors batao.' },
+      { id: 10, cat: 'ar', name: 'Food Calorie & Sugar X-Ray', desc: 'Thali ya packet ki calorie aur sugar check karein.', mode: 'cam', prompt: 'Food Calorie X-Ray: Is khane/packet me estimated calories, protein, aur sugar warning Hinglish me batao.' },
+      { id: 11, cat: 'voice', name: 'Whisper-Only Secret Mode', desc: 'Soft low-volume calm voice replies.', mode: 'whisper' },
+      { id: 12, cat: 'voice', name: 'Auto-Podcast (Maya & Ultron)', desc: 'Kisi bhi topic par 2-host Hindi podcast debate.', mode: 'podcast' },
+      { id: 13, cat: 'voice', name: 'Accent & Fluency Coach', desc: 'Pronunciation aur bolne ki clarity polish karein.', mode: 'ai', ph: 'Koi English sentence likhein ya bolein...', sys: 'Act as an English/Hindi pronunciation & fluency coach. Break down how to speak this clearly with confidence: ' },
+      { id: 14, cat: 'voice', name: 'Lie-Proof Fact-Checker', desc: 'Viral news ya forward ka sach check karein.', mode: 'ai', ph: 'WhatsApp forward ya news claim paste karein...', sys: 'Fact-check this claim logically, point out red flags, and give a TRUE / MISLEADING / UNVERIFIED verdict in Hinglish: ' },
+      { id: 15, cat: 'voice', name: 'Dream-to-Comic Strip Maker', desc: 'Apne sapne ko 4-panel comic story me badlein.', mode: 'ai', ph: 'Apna sapna likhein...', sys: 'Turn this dream into a thrilling 4-panel comic strip script with scene visuals and dialogues in Hinglish: ' },
+      { id: 16, cat: 'voice', name: 'Mood-Adaptive DJ & Glow', desc: 'Mood ke hisaab se theme aur focus audio set karein.', mode: 'dj' },
+      { id: 17, cat: 'voice', name: 'Multi-Voice Cinema Storyteller', desc: 'Dramatic dialogues ke saath immersive kahani.', mode: 'ai', ph: 'Kahani ka topic likhein (e.g. Haunted Fort, Space War)...', sys: 'Write a gripping cinematic Hinglish story with [MAYA] and [ULTRON] character dialogues and sound cues: ' },
+      { id: 18, cat: 'voice', name: 'Live Argument Peacekeeper', desc: '2 logon ke jhagde me neutral fair faisla de.', mode: 'ai', ph: 'Dono logon ka point likhein...', sys: 'Act as a wise, calm neutral judge. Hear both sides and give a fair, peaceful Hinglish resolution: ' },
+      { id: 19, cat: 'voice', name: 'Song Lyrics & Guitar Chords', desc: 'Kisi bhi gaane ke chords aur rhythm bataye.', mode: 'ai', ph: 'Gaane ka naam likhein...', sys: 'Provide beginner-friendly guitar/piano chords, strumming pattern, and tempo for the song: ' },
+      { id: 20, cat: 'voice', name: '2-Second TL;DR Mail/Chat Reader', desc: 'Lambe chats ya emails ka 20-sec summary.', mode: 'ai', ph: 'Lamba email ya group chat paste karein...', sys: 'Summarize this long text into 3 ultra-short Hinglish action bullets: ' },
+      { id: 21, cat: 'career', name: 'Salary & Appraisal Negotiator', desc: 'Salary badhwane ke exact dialogues & email.', mode: 'ai', ph: 'Current salary, role, aur experience likhein...', sys: 'Write persuasive Hinglish/English salary negotiation talking points and a polite appraisal email for: ' },
+      { id: 22, cat: 'career', name: 'Fake Job & Offer Detector', desc: 'Job offer ya Telegram task scam check karein.', mode: 'ai', ph: 'Job offer details ya salary promise paste karein...', sys: 'Audit this job offer for fake-job scam flags (registration fee, Telegram task, unrealistic pay) in Hinglish: ' },
+      { id: 23, cat: 'career', name: '1-Click Micro-Business Launchpad', desc: 'Kam budget me naya business plan banayein.', mode: 'ai', ph: 'Budget aur city likhein (e.g. ₹10,000, Jaipur)...', sys: 'Build a realistic micro-business launch plan (name, pricing, first 10 customers strategy) in Hinglish for: ' },
+      { id: 24, cat: 'career', name: 'Tax & GST Saver Guide', desc: 'Legal tareeke se tax aur GST bachane ke tips.', mode: 'ai', ph: 'Apni income type likhein (Salaried / Freelance / Shop)...', sys: 'List legal Indian income tax / GST saving deductions clearly in Hinglish for: ' },
+      { id: 25, cat: 'career', name: 'Freelance Proposal Sniper', desc: 'Client jeetne wala high-converting proposal.', mode: 'ai', ph: 'Client project requirement paste karein...', sys: 'Write a sharp, winning freelance proposal with timeline and hook for this client requirement: ' },
+      { id: 26, cat: 'career', name: 'Stock/Crypto Hype vs Reality', desc: 'Viral finance reel ka sach aur risk check.', mode: 'ai', ph: 'Stock/Coin ya claim likhein...', sys: 'Separate hype from financial reality and list key risks neutrally in Hinglish for: ' },
+      { id: 27, cat: 'career', name: 'Auto-Resume ATS Tailor', desc: 'Job description ke hisaab se resume polish karein.', mode: 'ai', ph: 'Job role & apni skills likhein...', sys: 'Generate ATS-friendly resume bullet points and missing keywords for: ' },
+      { id: 28, cat: 'career', name: 'Kirana / Shop AI Munim', desc: 'Udhaar khata likhein aur hisab rakhein.', mode: 'munim' },
+      { id: 29, cat: 'career', name: 'Warranty & Expiry Guard', desc: 'Bill scan karke warranty date yaad rakhein.', mode: 'cam', prompt: 'Warranty Scanner: Is bill par product naam, purchase date, aur warranty expiry nikal kar Hinglish me batao.' },
+      { id: 30, cat: 'career', name: 'Cold-Call Sales Roleplay', desc: 'Ultron tough customer ban kar practice karaye.', mode: 'ai', ph: 'Aap kya product/service bech rahe hain?...', sys: 'Act as a skeptical Indian customer and challenge my sales pitch, then give 2 tips to close the deal: ' },
+      { id: 31, cat: 'safety', name: 'Secret Code-Word Distress', desc: 'Emergency me 1-tap silent WhatsApp location alert.', mode: 'distress' },
+      { id: 32, cat: 'safety', name: 'Deepfake & AI Photo Checker', desc: 'Suspicious photo me AI artifacts check karein.', mode: 'cam', prompt: 'Deepfake Inspector: Is photo me hands, eyes, lighting aur background check karke batao kya ye AI-generated ya edited lag rahi hai?' },
+      { id: 33, cat: 'safety', name: 'Offline Sun & GPS Compass', desc: 'Live compass degree & shadow direction guide.', mode: 'compass' },
+      { id: 34, cat: 'safety', name: 'Snake / Insect / Plant Scanner', desc: 'Anjaan keede ya paudhe ki pehchan aur first-aid.', mode: 'cam', prompt: 'Nature Safety Scanner: Is insect/plant/snake ko identify karo, batao kya ye dangerous hai, aur emergency precaution do.' },
+      { id: 35, cat: 'safety', name: 'Driver Drowsiness Eye-Alarm', desc: 'Raat me drive karte waqt neend bhagane ka siren.', mode: 'drowsy' },
+      { id: 36, cat: 'safety', name: 'Disaster & Earthquake Kit', desc: 'Offline CPR, earthquake safety aur Morse guide.', mode: 'disaster' },
+      { id: 37, cat: 'safety', name: 'Anti-Pickpocket Motion Alarm', desc: 'Koi phone hilaye to turant loud siren bajaye.', mode: 'pickpocket' },
+      { id: 38, cat: 'safety', name: 'Public Wi-Fi Security Check', desc: 'Free Wi-Fi use karne ke safety rules & check.', mode: 'wifi' },
+      { id: 39, cat: 'safety', name: 'Medicine Interaction Check', desc: '2 dawaiyon ko saath lene ki safety check karein.', mode: 'cam', prompt: 'Medicine Interaction Check: In dawaiyon ke salts padho aur batao kya inhe saath lena safe hai.' },
+      { id: 40, cat: 'safety', name: 'Solo-Traveler Fake Live Call', desc: 'Asli jaisi Maya incoming call screen + voice.', mode: 'fakecall' },
+      { id: 41, cat: 'health', name: 'Skin & Hydration Quick Check', desc: 'Basic wellness & hydration tips.', mode: 'cam', prompt: 'Wellness Check: Give gentle general skincare/hydration tips based on this photo with a medical disclaimer.' },
+      { id: 42, cat: 'health', name: 'Burnout & Brain-Fog Radar', desc: 'Stress aur neend ke hisaab se recovery plan.', mode: 'ai', ph: 'Aaj kitne ghante soye aur kaisa feel ho raha hai?...', sys: 'Assess burnout/brain-fog level and give a 15-minute science-backed Hinglish recovery reset for: ' },
+      { id: 43, cat: 'health', name: 'Eye-Yoga & Neck Posture Guide', desc: 'Camera se posture check + 2-minute neck exercise.', mode: 'cam', prompt: 'Posture Coach: Meri sitting posture dekho aur neck/back/eye strain kam karne ke 3 quick exercises batao.' },
+      { id: 44, cat: 'health', name: 'Buzurgon Ka 2-Button Mode', desc: 'Bade font me sirf Sunao & Madad SOS buttons.', mode: 'elder' },
+      { id: 45, cat: 'health', name: 'Child Genius Story Tutor', desc: 'Bachchon ke sawaal ka kahani style mein jawab.', mode: 'ai', ph: 'Bachche ka sawaal likhein (e.g. Aasmaan neela kyu hai?)...', sys: 'Explain this to an 8-year-old Indian child as a fun, safe bedtime story in simple Hindi/Hinglish: ' },
+      { id: 46, cat: 'health', name: 'Family Tree & Memory Vault', desc: 'Parivar ke members aur yaadein save karein.', mode: 'familytree' },
+      { id: 47, cat: 'health', name: 'Dopamine Detox Roast', desc: 'Reels ki lat chhudwane ke liye Ultron roast.', mode: 'ai', ph: 'Aaj kitne ghante Reels/Shorts dekhe?...', sys: 'Roast the user playfully like Tony Stark JARVIS for screen time and give a 24-hour dopamine detox challenge: ' },
+      { id: 48, cat: 'health', name: 'Custom Name Sci-Fi Ringtone', desc: 'Apne naam ki futuristic ringtone synth bajayein.', mode: 'ringtone' },
+      { id: 49, cat: 'health', name: 'Memory Palace 3D Study Trick', desc: 'Ghar ke kamron se jod kar syllabus yaad karein.', mode: 'ai', ph: 'Yaad karne wale points ya formula likhein...', sys: 'Teach these points using the Memory Palace technique mapped to rooms of an Indian home in Hinglish: ' },
+      { id: 50, cat: 'health', name: 'Personal Life E-Book Export', desc: 'Saari memories aur wins ki E-Book download karein.', mode: 'ebook' },
+      { id: 51, cat: 'career', name: 'Festival & Wedding Assistant', desc: 'Shaadi/Diwali outfit, gift budget & WhatsApp invite.', mode: 'ai', ph: 'Event aur budget likhein (e.g. Dost ki shaadi, ₹2000 gift)...', sys: 'Suggest stylish outfit ideas, smart gift options within budget, and a warm Hinglish WhatsApp invite/wish for: ' },
+      { id: 52, cat: 'career', name: 'Loan Trap & Gold EMI Detective', desc: 'Hidden processing fee aur asli interest pakdein.', mode: 'loantrap' },
+      { id: 53, cat: 'safety', name: 'Travel & Journey Companion', desc: 'Packing checklist, safety tips & famous local food.', mode: 'ai', ph: 'Kahan ja rahe hain aur kitne din ke liye?...', sys: 'Create a smart packing checklist, safety tips, and must-try local food/places in Hinglish for: ' },
+      { id: 54, cat: 'ar', name: 'Home Repair & DIY Mechanic', desc: 'Fan/mixer/switchboard scan + safety guide.', mode: 'cam', prompt: 'Home Repair DIY: Is appliance/switchboard ko dekho, possible fault batao aur clear safety warning do (kab electrician bulana chahiye).' },
+      { id: 55, cat: 'voice', name: 'Good Morning 90s Newspaper', desc: 'Weather, live tech news & pending tasks audio.', mode: 'newspaper' }
+    ];
+
+    function setUltraCat(cat) { ultraActiveCat = cat; renderUltraLabGrid(); }
+    function renderUltraLabGrid() {
+      const grid = document.getElementById('ultraLabGrid');
+      if (!grid) return;
+      const q = (document.getElementById('ultraSearchInput')?.value || '').trim().toLowerCase();
+      const list = ULTRA_50.filter(f => (ultraActiveCat === 'all' || f.cat === ultraActiveCat) && (!q || f.name.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q)));
+      const badge = document.getElementById('ultraCountBadge');
+      if (badge) badge.textContent = `${list.length} Features`;
+      grid.innerHTML = list.map(f => `
+        <div class="bg-slate-950/75 border border-cyan-500/25 hover:border-cyan-400/60 rounded-xl p-3 flex flex-col justify-between gap-2 transition">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-cyan-200">#${f.id} ${escapeHtml(f.name)}</span>
+              <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-white/10 text-slate-300">${f.cat}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(f.desc)}</p>
+          </div>
+          <button type="button" onclick="launchUltraFeature(${f.id})" class="w-full py-1.5 rounded-lg bg-gradient-to-r from-cyan-500/25 to-purple-500/25 border border-cyan-400/40 text-[11px] font-semibold text-cyan-100 hover:from-cyan-500/40">Launch</button>
+        </div>`).join('');
+    }
+    window.addEventListener('DOMContentLoaded', renderUltraLabGrid);
+
+    function launchUltraFeature(id) {
+      if (!requireSubscription()) return;
+      const f = ULTRA_50.find(x => x.id === id);
+      if (!f) return;
+      if (f.mode === 'cam') {
+        openCameraVision();
+        setTimeout(() => { const inp = document.getElementById('visionPromptInput'); if (inp) inp.value = f.prompt; }, 120);
+        return;
+      }
+      if (f.mode === 'nightcam') {
+        openCameraVision();
+        setTimeout(() => { const v = document.getElementById('visionVideoEl'); if (v) v.style.filter = 'contrast(1.6) brightness(1.35) saturate(1.2)'; showToast('Night Contrast Boost ON'); }, 150);
+        return;
+      }
+      if (f.mode === 'whisper') {
+        state.assistants.maya.voice = state.assistants.maya.voice || {};
+        state.assistants.maya.voice.rate = 0.85;
+        saveState();
+        speakText('Shh... Boss, Whisper Secret Mode active hai. Main bilkul dheere bol rahi hoon.', 'maya');
+        return;
+      }
+      if (f.mode === 'podcast') { runAutoPodcastModal(); return; }
+      if (f.mode === 'dj') { applyAccentTheme('cyberpunk'); navigateTo('music'); showToast('Mood DJ & Cyberpunk Glow Active!'); return; }
+      if (f.mode === 'munim') { launchKiranaMunim(); return; }
+      if (f.mode === 'distress') { launchDistressCode(); return; }
+      if (f.mode === 'compass') { openModal('Offline Sun & GPS Compass', `<div class="text-center space-y-3"><div class="font-hud text-4xl font-black text-cyan-300">${lastCompassDeg || 0}°</div><p class="text-xs text-slate-300">Suraj subah East (90 deg) me ugta hai aur shaam West (270 deg) me doobta hai. Phone ghumane par live compass update hota hai.</p></div>`); return; }
+      if (f.mode === 'drowsy') { launchDrowsyGuard(); return; }
+      if (f.mode === 'disaster') { openModal('Offline Disaster & Survival Kit', '<div class="space-y-2 text-xs text-slate-200"><p><strong>Earthquake:</strong> Drop, Cover &amp; Hold under a sturdy table. Stay away from glass &amp; lifts.</p><p><strong>CPR Basics:</strong> Push hard &amp; fast in center of chest.</p><p><strong>Emergency:</strong> Call 112 or tap SOS Beacon.</p><button type="button" onclick="closeModal(); launchSosBeacon();" class="w-full py-2 rounded-xl bg-rose-600 text-white font-bold">Open SOS Morse Beacon</button></div>'); return; }
+      if (f.mode === 'pickpocket') { launchPickpocketAlarm(); return; }
+      if (f.mode === 'wifi') { openModal('Public Wi-Fi Security Shield', `<div class="space-y-2 text-xs text-slate-200"><p>Connection: <strong>${navigator.onLine ? 'ONLINE' : 'OFFLINE'}</strong></p><ul class="list-disc pl-4 space-y-1 text-slate-300"><li>Free public Wi-Fi par banking/UPI PIN kabhi open na karein.</li><li>Hamesha HTTPS padlock verify karein.</li><li>Unknown captive portals par Google/Facebook password na daalein.</li></ul></div>`); return; }
+      if (f.mode === 'fakecall') { launchFakeIncomingCall(); return; }
+      if (f.mode === 'elder') { launchElderTwoButtonMode(); return; }
+      if (f.mode === 'familytree') { launchFamilyTreeVault(); return; }
+      if (f.mode === 'ringtone') { playCustomSciFiRingtone(); return; }
+      if (f.mode === 'ebook') { exportLegacyAutobiography(); return; }
+      if (f.mode === 'loantrap') { launchLoanTrapCalc(); return; }
+      if (f.mode === 'newspaper') { runAutopilotMyDay(); return; }
+
+      openModal(f.name, `
+        <div class="space-y-3 text-xs text-slate-200">
+          <p class="text-slate-300">${escapeHtml(f.desc)}</p>
+          <textarea id="ultraAiInput" rows="3" placeholder="${escapeHtml(f.ph || 'Enter details...')}" class="w-full bg-slate-900 border border-slate-700 rounded-xl"></textarea>
+          <button type="button" onclick="runUltraAiPrompt(${f.id})" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold">Run ${escapeHtml(f.name)}</button>
+          <div id="ultraAiOut" class="bg-slate-900/85 border border-cyan-500/30 rounded-xl p-3 max-h-56 overflow-y-auto whitespace-pre-wrap hidden"></div>
+        </div>`);
+    }
+
+    async function runUltraAiPrompt(id) {
+      const f = ULTRA_50.find(x => x.id === id);
+      const inp = (document.getElementById('ultraAiInput')?.value || '').trim();
+      const out = document.getElementById('ultraAiOut');
+      if (!f || !out) return;
+      if (!inp) return showToast('Kuch details likhein pehle.');
+      out.classList.remove('hidden');
+      out.textContent = 'Processing with Neural Core...';
+      let reply = getOfflineFlightBrainReply(inp, 'ultron');
+      if (state.apiKeys.gemini && navigator.onLine) {
+        try {
+          const gRes = await callGeminiWithFallback(state.apiKeys.gemini, state.assistants[state.activeAssistant].model || 'gemini-3.5-flash-lite', {
+            contents: [{ role: 'user', parts: [{ text: (f.sys || '') + inp }] }]
+          });
+          reply = gRes.candidates?.[0]?.content?.parts?.[0]?.text || reply;
+        } catch (e) {}
+      }
+      out.textContent = reply;
+      speakText(reply, state.activeAssistant === 'both' ? 'maya' : state.activeAssistant);
+    }
+
+    async function runAutoPodcastModal() {
+      openModal('Auto-Podcast Studio (Maya & Ultron)', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <input id="podTopicInput" type="text" placeholder="Podcast topic (e.g. AI Future in India, Exams)" class="w-full bg-slate-900 border border-slate-700 rounded-xl" />
+          <button type="button" onclick="generateTwoHostPodcast()" class="w-full py-2.5 rounded-xl bg-purple-500/30 border border-purple-400/50 text-purple-100 font-bold">Generate &amp; Play Podcast</button>
+          <div id="podScriptOut" class="bg-slate-900/80 border border-slate-700 rounded-xl p-3 max-h-52 overflow-y-auto whitespace-pre-wrap hidden"></div>
+        </div>`);
+    }
+    async function generateTwoHostPodcast() {
+      const topic = (document.getElementById('podTopicInput')?.value || 'Future Technology').trim();
+      const out = document.getElementById('podScriptOut');
+      if (!out) return;
+      out.classList.remove('hidden');
+      out.textContent = 'Recording 2-host podcast script...';
+      let script = `MAYA: Namaste doston! Aaj hum baat karenge ${topic} ke baare mein.\nULTRON: Bilkul Maya, data kehta hai ki jo jaldi seekhega wahi aage badhega.\nMAYA: Sahi kaha! Boss aap bhi aaj se shuru kijiye!`;
+      if (state.apiKeys.gemini && navigator.onLine) {
+        try {
+          const gRes = await callGeminiWithFallback(state.apiKeys.gemini, state.assistants.maya.model || 'gemini-3.5-flash-lite', {
+            contents: [{ role: 'user', parts: [{ text: `Write a lively 6-line Hinglish mini-podcast between MAYA and ULTRON on: ${topic}` }] }]
+          });
+          script = gRes.candidates?.[0]?.content?.parts?.[0]?.text || script;
+        } catch (e) {}
+      }
+      out.textContent = script;
+      speakText(script, 'maya');
+    }
+
+    function launchKiranaMunim() {
+      state.khata = state.khata || [];
+      const listHtml = state.khata.map((k, i) => `<div class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-white/10"><span>${escapeHtml(k.name)} — <strong>₹${k.amt}</strong></span><button type="button" onclick="state.khata.splice(${i},1); saveState(); launchKiranaMunim();" class="text-rose-400 text-[10px]">Paid/Del</button></div>`).join('');
+      openModal('Kirana / Shop AI Munim (Udhaar Khata)', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <div class="flex gap-2">
+            <input id="khataName" type="text" placeholder="Customer Name" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl" />
+            <input id="khataAmt" type="number" placeholder="₹" class="w-24 bg-slate-900 border border-slate-700 rounded-xl" />
+          </div>
+          <button type="button" onclick="addKhataEntry()" class="w-full py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-100 font-bold">+ Add Udhaar</button>
+          <div class="space-y-1.5 max-h-44 overflow-y-auto">${listHtml || '<div class="text-slate-400">Koi udhaar pending nahi hai.</div>'}</div>
+        </div>`);
+    }
+    function addKhataEntry() {
+      const name = (document.getElementById('khataName')?.value || '').trim();
+      const amt = parseFloat(document.getElementById('khataAmt')?.value || '0');
+      if (!name || !amt) return showToast('Name aur amount daalein.');
+      state.khata = state.khata || [];
+      state.khata.unshift({ name, amt });
+      saveState();
+      launchKiranaMunim();
+    }
+
+    function launchDistressCode() {
+      openModal('Silent Code-Word Distress', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <p>Emergency mein 1 tap se aapka live GPS link WhatsApp par bhejne ke liye screen khulegi.</p>
+          <button type="button" onclick="sendSilentLocationAlert()" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold">Send Emergency Location via WhatsApp</button>
+        </div>`);
+    }
+    function sendSilentLocationAlert() {
+      if (!navigator.geolocation) return window.open('https://wa.me/?text=' + encodeURIComponent('EMERGENCY! Mujhe madad chahiye, please call me immediately!'), '_blank');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const link = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+          window.open('https://wa.me/?text=' + encodeURIComponent(`EMERGENCY! Meri live location: ${link}`), '_blank');
+        },
+        () => window.open('https://wa.me/?text=' + encodeURIComponent('EMERGENCY! Mujhe madad chahiye!'), '_blank')
+      );
+    }
+
+    let drowsyTimer = null;
+    function launchDrowsyGuard() {
+      openModal('Driver Drowsiness Guard', `
+        <div class="space-y-3 text-xs text-slate-200 text-center">
+          <p>Raat me drive karte waqt har 3 minute me subtle JARVIS beep aur voice check bajega taaki neend na aaye.</p>
+          <button type="button" onclick="startDrowsyAlertLoop()" class="w-full py-2.5 rounded-xl bg-amber-500/30 border border-amber-400/50 text-amber-100 font-bold">Start Night Drive Alert</button>
+          <button type="button" onclick="if(drowsyTimer){clearInterval(drowsyTimer);drowsyTimer=null;showToast('Alert Stopped');}" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300">Stop Alert</button>
+        </div>`);
+    }
+    function startDrowsyAlertLoop() {
+      if (drowsyTimer) clearInterval(drowsyTimer);
+      speakText('Night Drive Alert Active Boss! Main har 3 minute me aapse check karungi.', 'maya');
+      drowsyTimer = setInterval(() => { speakText('Boss, sab thik hai na? Dhyan se drive karein!', 'maya'); }, 180000);
+    }
+
+    let pickpocketArmed = false;
+    function launchPickpocketAlarm() {
+      openModal('Anti-Pickpocket Motion Alarm', `
+        <div class="space-y-3 text-xs text-slate-200 text-center">
+          <p>Phone table ya jeb me rakh kar Arm karein — tez hilne par siren bajega.</p>
+          <button type="button" onclick="pickpocketArmed=true; closeModal(); showToast('Anti-Pickpocket ARMED!');" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">ARM MOTION ALARM</button>
+          <button type="button" onclick="pickpocketArmed=false; showToast('Disarmed');" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300">Disarm</button>
+        </div>`);
+    }
+    window.addEventListener('devicemotion', (ev) => {
+      if (!pickpocketArmed) return;
+      const a = ev.accelerationIncludingGravity;
+      if (!a) return;
+      const mag = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
+      if (mag > 26) {
+        pickpocketArmed = false;
+        launchSosBeacon();
+      }
+    });
+
+    function launchFakeIncomingCall() {
+      let ov = document.getElementById('fakeCallOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'fakeCallOverlay';
+        ov.className = 'fixed inset-0 z-[92] bg-gradient-to-b from-slate-950 via-indigo-950 to-black flex flex-col items-center justify-between py-14 px-6 text-center';
+        ov.innerHTML = `
+          <div class="space-y-2"><div class="text-xs text-emerald-300 tracking-widest">INCOMING CALL</div><div class="font-hud text-3xl font-bold text-white">MAYA</div><div class="text-xs text-slate-400">+91 ••••• ••890</div></div>
+          <div class="w-28 h-28 rounded-full bg-pink-500/25 border-2 border-pink-400 animate-ping"></div>
+          <div class="flex gap-8">
+            <button type="button" onclick="document.getElementById('fakeCallOverlay').classList.add('hidden')" class="px-6 py-4 rounded-full bg-rose-600 text-white font-bold text-sm">Decline</button>
+            <button type="button" onclick="acceptFakeCall()" class="px-6 py-4 rounded-full bg-emerald-600 text-white font-bold text-sm">Accept</button>
+          </div>`;
+        document.body.appendChild(ov);
+      }
+      ov.classList.remove('hidden');
+      playCustomSciFiRingtone();
+    }
+    function acceptFakeCall() {
+      const ov = document.getElementById('fakeCallOverlay');
+      if (ov) ov.classList.add('hidden');
+      speakText('Haan hello! Main bas gate ke bahar hi khadi hoon, aap jaldi bahar aa jao!', 'maya');
+    }
+
+    function launchElderTwoButtonMode() {
+      let ov = document.getElementById('elderOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'elderOverlay';
+        ov.className = 'fixed inset-0 z-[89] bg-black text-white flex flex-col justify-between p-6';
+        ov.innerHTML = `
+          <div class="flex justify-between items-center"><span class="text-lg font-bold text-cyan-300">SIMPLE MODE</span><button type="button" onclick="document.getElementById('elderOverlay').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Exit</button></div>
+          <div class="grid gap-5 my-auto">
+            <button type="button" onclick="speakMorningBriefing()" class="py-10 rounded-3xl bg-cyan-600 text-white text-3xl font-black">1. SUNAO (NEWS &amp; TIME)</button>
+            <a href="tel:112" class="py-10 rounded-3xl bg-rose-600 text-white text-3xl font-black text-center">2. MADAD (CALL 112)</a>
+          </div>`;
+        document.body.appendChild(ov);
+      }
+      ov.classList.remove('hidden');
+    }
+
+    function launchFamilyTreeVault() {
+      state.familyMembers = state.familyMembers || [];
+      const rows = state.familyMembers.map((m, i) => `<div class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-lg"><span>${escapeHtml(m.name)} (${escapeHtml(m.rel)})</span><button type="button" onclick="state.familyMembers.splice(${i},1); saveState(); launchFamilyTreeVault();" class="text-rose-400">Del</button></div>`).join('');
+      openModal('Family Tree & Memory Vault', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <div class="flex gap-2">
+            <input id="famNameIn" type="text" placeholder="Name" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl" />
+            <input id="famRelIn" type="text" placeholder="Relation (Mom/Brother)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl" />
+          </div>
+          <button type="button" onclick="addFamilyMember()" class="w-full py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-bold">+ Save Family Member</button>
+          <div class="space-y-1.5 max-h-40 overflow-y-auto">${rows || '<div class="text-slate-400">No members added yet.</div>'}</div>
+        </div>`);
+    }
+    function addFamilyMember() {
+      const name = (document.getElementById('famNameIn')?.value || '').trim();
+      const rel = (document.getElementById('famRelIn')?.value || '').trim();
+      if (!name || !rel) return showToast('Name aur relation likhein.');
+      state.familyMembers = state.familyMembers || [];
+      state.familyMembers.push({ name, rel });
+      saveState();
+      launchFamilyTreeVault();
+    }
+
+    function playCustomSciFiRingtone() {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        [523, 659, 784, 1046].forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine'; osc.frequency.value = freq;
+          g.gain.value = 0.12;
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(ac.currentTime + i * 0.14);
+          osc.stop(ac.currentTime + i * 0.14 + 0.12);
+        });
+      } catch (e) {}
+      speakText(`${state.userProfile?.name || 'Boss'}, aapka phone baj raha hai!`, 'maya');
+    }
+
+    function exportLegacyAutobiography() {
+      const mems = [...(state.memories?.maya || []), ...(state.memories?.ultron || [])].map(m => `<li>${escapeHtml(m.content)}</li>`).join('');
+      const tasks = (state.tasks || []).filter(t => t.completed).map(t => `<li>${escapeHtml(t.title)}</li>`).join('');
+      const book = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>My Life Legacy Book</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:24px;line-height:1.7;color:#1e293b}h1{color:#0f172a;border-bottom:2px solid #0284c7}</style></head><body><h1>${escapeHtml(state.userProfile?.name || 'Commander')} — Personal AI Legacy</h1><p>Neural Bond XP: ${state.bondXp || 25} | Study XP: ${state.studyXp || 0}</p><h2>Saved Memories</h2><ul>${mems || '<li>No memories yet</li>'}</ul><h2>Completed Milestones</h2><ul>${tasks || '<li>No completed tasks yet</li>'}</ul><p><em>Compiled by MAYA & ULTRON 3.0</em></p></body></html>`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([book], { type: 'text/html' }));
+      a.download = 'my-legacy-autobiography.html';
+      a.click();
+      showToast('Life Legacy E-Book Downloaded!');
+    }
+
+  
+    // ================= 53. STUDENT NEURAL EXAM LAB (6 PRO FEATURES) =================
+    function launchCopyChecker() {
+      if (!requireSubscription()) return;
+      openCameraVision();
+      setTimeout(() => {
+        const inp = document.getElementById('visionPromptInput');
+        if (inp) inp.value = 'Exam Copy Checker: Meri handwritten copy / maths solution ko line-by-line check karo, kis step me galti hai batao, aur out of 10 marks do Hinglish me.';
+      }, 120);
+    }
+
+    function launchSpacedRevision() {
+      if (!requireSubscription()) return;
+      state.revisions = state.revisions || [];
+      const rows = state.revisions.map((r, i) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900/80 px-3 py-2 rounded-xl border border-white/10">
+          <div class="min-w-0"><div class="font-semibold text-purple-200 truncate">${escapeHtml(r.topic)}</div><div class="text-[10px] text-slate-400">Revise: ${r.d1} | ${r.d3} | ${r.d7}</div></div>
+          <button type="button" onclick="state.revisions.splice(${i},1); saveState(); launchSpacedRevision();" class="text-rose-400 text-[10px] shrink-0">Done</button>
+        </div>`).join('');
+      openModal('Active Recall & Spaced Revision', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <div class="flex gap-2">
+            <input id="revTopicIn" type="text" placeholder="Aaj kya padha? (e.g. Newton 3rd Law)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl" />
+            <button type="button" onclick="addSpacedRevision()" class="px-3 py-2 rounded-xl bg-purple-500/30 border border-purple-400/50 text-purple-100 font-bold shrink-0">+ Schedule</button>
+          </div>
+          <div class="space-y-1.5 max-h-48 overflow-y-auto">${rows || '<div class="text-slate-400">Koi revision scheduled nahi hai.</div>'}</div>
+        </div>`);
+    }
+    function addSpacedRevision() {
+      const t = (document.getElementById('revTopicIn')?.value || '').trim();
+      if (!t) return showToast('Topic likhein.');
+      const addDays = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      state.revisions = state.revisions || [];
+      state.revisions.unshift({ topic: t, d1: addDays(1), d3: addDays(3), d7: addDays(7) });
+      saveState();
+      launchSpacedRevision();
+      showToast('1d, 3d & 7d Revision Scheduled!');
+    }
+
+    function launchConceptVisualizer() {
+      if (!requireSubscription()) return;
+      openModal('Interactive Concept Visualizer', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <select id="vizTypeSel" onchange="drawConceptGraph()" class="w-full bg-slate-900 border border-slate-700 rounded-xl">
+            <option value="sine">Sine Wave: y = A * sin(f * x)</option>
+            <option value="projectile">Projectile Motion (Angle &amp; Speed)</option>
+            <option value="parabola">Quadratic Parabola: y = a * x^2</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] text-slate-400">Param A / Angle (<span id="vizAVal">45</span>)</label><input id="vizSliderA" type="range" min="10" max="85" value="45" oninput="drawConceptGraph()" class="w-full accent-cyan-400" /></div>
+            <div><label class="text-[10px] text-slate-400">Param B / Speed (<span id="vizBVal">3</span>)</label><input id="vizSliderB" type="range" min="1" max="10" value="3" oninput="drawConceptGraph()" class="w-full accent-pink-400" /></div>
+          </div>
+          <canvas id="conceptVizCanvas" width="320" height="190" class="w-full rounded-xl border border-cyan-500/40 bg-slate-950"></canvas>
+        </div>`);
+      setTimeout(drawConceptGraph, 60);
+    }
+    function drawConceptGraph() {
+      const c = document.getElementById('conceptVizCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const mode = document.getElementById('vizTypeSel')?.value || 'sine';
+      const a = parseFloat(document.getElementById('vizSliderA')?.value || '45');
+      const b = parseFloat(document.getElementById('vizSliderB')?.value || '3');
+      const av = document.getElementById('vizAVal'); if (av) av.textContent = a;
+      const bv = document.getElementById('vizBVal'); if (bv) bv.textContent = b;
+      ctx.clearRect(0, 0, 320, 190);
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(320, 95); ctx.moveTo(160, 0); ctx.lineTo(160, 190); ctx.stroke();
+      ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let px = 0; px <= 320; px += 4) {
+        let py = 95;
+        if (mode === 'sine') {
+          py = 95 - Math.sin((px / 320) * Math.PI * 2 * b) * (a * 0.9);
+        } else if (mode === 'projectile') {
+          const rad = a * Math.PI / 180;
+          const t = (px / 320) * 3.2;
+          const y = Math.tan(rad) * (t * b * 12) - (0.5 * 9.8 * t * t * 6);
+          py = 170 - y;
+        } else {
+          const x = (px - 160) / 30;
+          py = 170 - (b * 0.5 * x * x * (a / 35));
+        }
+        if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    let teacherPomoTimer = null;
+    function launchTeacherPomodoro() {
+      if (!requireSubscription()) return;
+      let sec = 25 * 60;
+      openModal('30-Min Teacher Mode Pomodoro', `
+        <div class="text-center space-y-3 text-xs text-slate-200">
+          <div id="teacherPomoClock" class="font-hud text-5xl font-black text-emerald-300">25:00</div>
+          <p class="text-slate-400">25 min deep study ke baad Maya aapka 5-minute rapid-fire quiz legi!</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="startTeacherPomoLoop()" class="flex-1 py-2.5 rounded-xl bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 font-bold">Start 25m Session</button>
+            <button type="button" onclick="if(teacherPomoTimer){clearInterval(teacherPomoTimer);teacherPomoTimer=null;} closeModal();" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300">Stop</button>
+          </div>
+        </div>`);
+      window._teacherSec = sec;
+    }
+    function startTeacherPomoLoop() {
+      if (teacherPomoTimer) clearInterval(teacherPomoTimer);
+      speakText('Teacher Pomodoro shuru! 25 minute dhyan se padho, uske baad main quiz lungi!', 'maya');
+      teacherPomoTimer = setInterval(() => {
+        window._teacherSec = Math.max(0, (window._teacherSec || 0) - 1);
+        const m = String(Math.floor(window._teacherSec / 60)).padStart(2, '0');
+        const s = String(window._teacherSec % 60).padStart(2, '0');
+        const el = document.getElementById('teacherPomoClock');
+        if (el) el.textContent = `${m}:${s}`;
+        if (window._teacherSec <= 0) {
+          clearInterval(teacherPomoTimer); teacherPomoTimer = null;
+          speakText('Time up Boss! Ab ek rapid quiz question solve karo!', 'maya');
+          closeModal();
+          navigateTo('study');
+        }
+      }, 1000);
+    }
+
+    function launchPyqPredictor() {
+      if (!requireSubscription()) return;
+      openModal('PYQ Pattern Predictor', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <input id="pyqExamInput" type="text" placeholder="Exam & Chapter (e.g. Class 12 Physics Optics, NEET Genetics)" class="w-full bg-slate-900 border border-slate-700 rounded-xl" />
+          <button type="button" onclick="runPyqPredictor()" class="w-full py-2.5 rounded-xl bg-amber-500/30 border border-amber-400/50 text-amber-100 font-bold">Predict Top 5 Questions</button>
+          <div id="pyqOutBox" class="bg-slate-900/85 border border-amber-500/30 rounded-xl p-3 max-h-52 overflow-y-auto whitespace-pre-wrap hidden"></div>
+        </div>`);
+    }
+    async function runPyqPredictor() {
+      const ex = (document.getElementById('pyqExamInput')?.value || '').trim();
+      const out = document.getElementById('pyqOutBox');
+      if (!ex || !out) return showToast('Exam aur chapter likhein.');
+      out.classList.remove('hidden');
+      out.textContent = 'Analyzing exam trends...';
+      let resTxt = `Top Expected Focus Areas for ${ex}:
+1. Core definitions & SI units
+2. Standard numericals & derivations
+3. Graph-based conceptual MCQs
+4. Assertion-Reason traps
+5. Previous 5-year repeated diagrams.`;
+      if (state.apiKeys.gemini && navigator.onLine) {
+        try {
+          const gRes = await callGeminiWithFallback(state.apiKeys.gemini, state.assistants.ultron.model || 'gemini-3.5-flash-lite', {
+            contents: [{ role: 'user', parts: [{ text: `Based on typical Indian exam PYQ patterns, list 5 high-probability expected questions for: ${ex}. Keep it crisp in Hinglish/English.` }] }]
+          });
+          resTxt = gRes.candidates?.[0]?.content?.parts?.[0]?.text || resTxt;
+        } catch (e) {}
+      }
+      out.textContent = resTxt;
+    }
+
+    let examMockTimer = null;
+    const EXAM_MOCK_QS = [
+      { q: 'SI unit of Electric Charge is:', opts: ['Ampere', 'Coulomb', 'Volt', 'Ohm'], ans: 1 },
+      { q: 'Powerhouse of the cell is:', opts: ['Ribosome', 'Nucleus', 'Mitochondria', 'Golgi Body'], ans: 2 },
+      { q: 'Value of sin(90°) + cos(0°) is:', opts: ['0', '1', '2', 'Undefined'], ans: 2 },
+      { q: 'Which gas is most abundant in Earth atmosphere?', opts: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Argon'], ans: 1 }
+    ];
+    function launchExamHallMock() {
+      if (!requireSubscription()) return;
+      let sec = 180;
+      const qHtml = EXAM_MOCK_QS.map((item, qi) => `
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-2.5 space-y-1.5">
+          <div class="font-semibold text-white">Q${qi + 1}. ${escapeHtml(item.q)}</div>
+          <div class="grid grid-cols-2 gap-1.5">${item.opts.map((o, oi) => `<label class="flex items-center gap-1.5 bg-slate-950 px-2 py-1 rounded-lg cursor-pointer"><input type="radio" name="mockQ${qi}" value="${oi}" class="accent-cyan-400" /><span>${escapeHtml(o)}</span></label>`).join('')}</div>
+        </div>`).join('');
+      openModal('Exam Hall Mock (+4 / -1)', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <div class="flex justify-between items-center"><span class="text-rose-300 font-bold">Negative Marking: +4 / -1</span><span id="examHallClock" class="font-hud text-sm font-bold text-cyan-300">03:00</span></div>
+          <div class="space-y-2 max-h-60 overflow-y-auto">${qHtml}</div>
+          <button type="button" onclick="gradeExamHallMock()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">Submit Test &amp; Calculate Score</button>
+          <div id="examHallScoreBox" class="hidden bg-slate-900 border border-emerald-400/40 rounded-xl p-2.5 text-emerald-200 font-bold"></div>
+        </div>`);
+      if (examMockTimer) clearInterval(examMockTimer);
+      examMockTimer = setInterval(() => {
+        sec--;
+        const el = document.getElementById('examHallClock');
+        if (el) el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`;
+        if (sec <= 0) { clearInterval(examMockTimer); gradeExamHallMock(); }
+      }, 1000);
+    }
+    function gradeExamHallMock() {
+      if (examMockTimer) { clearInterval(examMockTimer); examMockTimer = null; }
+      let score = 0, correct = 0, wrong = 0;
+      EXAM_MOCK_QS.forEach((item, qi) => {
+        const sel = document.querySelector(`input[name="mockQ${qi}"]:checked`);
+        if (!sel) return;
+        if (parseInt(sel.value, 10) === item.ans) { score += 4; correct++; }
+        else { score -= 1; wrong++; }
+      });
+      const box = document.getElementById('examHallScoreBox');
+      if (box) {
+        box.classList.remove('hidden');
+        box.textContent = `Final Score: ${score} / ${EXAM_MOCK_QS.length * 4} (Correct: ${correct}, Wrong: ${wrong})`;
+      }
+      state.studyXp = (state.studyXp || 0) + Math.max(0, correct * 10);
+      saveState();
+    }
+
+  
+    // ================= 54. SMART LOAN TRAP & HIDDEN INTEREST DETECTIVE =================
+    function launchLoanTrapCalc() {
+      openModal('Loan Trap & Hidden Interest Detective', `
+        <div class="space-y-3 text-xs text-slate-200">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ltAmt" type="number" value="100000" placeholder="Loan ₹" class="bg-slate-900 border border-slate-700 rounded-xl" />
+            <input id="ltRate" type="number" value="14" placeholder="Rate % p.a." class="bg-slate-900 border border-slate-700 rounded-xl" />
+            <input id="ltMos" type="number" value="24" placeholder="Months" class="bg-slate-900 border border-slate-700 rounded-xl" />
+            <input id="ltFee" type="number" value="2500" placeholder="Processing Fee ₹" class="bg-slate-900 border border-slate-700 rounded-xl" />
+          </div>
+          <button type="button" onclick="calcLoanTrap()" class="w-full py-2.5 rounded-xl bg-amber-500/30 border border-amber-400/50 text-amber-100 font-bold">Expose True Cost</button>
+          <div id="ltOut" class="bg-slate-900/85 border border-rose-500/35 rounded-xl p-3 hidden"></div>
+        </div>`);
+    }
+    function calcLoanTrap() {
+      const p = parseFloat(document.getElementById('ltAmt')?.value || '0');
+      const r = parseFloat(document.getElementById('ltRate')?.value || '0') / 1200;
+      const n = parseFloat(document.getElementById('ltMos')?.value || '1');
+      const fee = parseFloat(document.getElementById('ltFee')?.value || '0');
+      const out = document.getElementById('ltOut');
+      if (!p || !n || !out) return;
+      const emi = r > 0 ? (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : p / n;
+      const totalPaid = emi * n + fee;
+      const extra = totalPaid - p;
+      out.classList.remove('hidden');
+      out.innerHTML = `<div>Monthly EMI: <strong>₹${Math.round(emi)}</strong></div><div>Total Paid (with fee): <strong>₹${Math.round(totalPaid)}</strong></div><div class="text-rose-300 font-bold mt-1">Extra Interest + Fee Loss: ₹${Math.round(extra)}</div>`;
     }
 
   </script>
