@@ -4212,7 +4212,7 @@
     async function startVisionCam() {
       stopVisionCam();
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false });
+        camStream = await requestCameraStream(camFacing);
         const v = document.getElementById('visionVideoEl');
         if (v) v.srcObject = camStream;
       } catch (e) { showToast('Camera permission required.'); }
@@ -4660,6 +4660,30 @@
     let gestureTimer = null;
     let prevLuma = null;
     let lastGestureTs = 0;
+
+    async function requestCameraStream(facing) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API unavailable. Open in Chrome or Android APK.');
+      }
+      try {
+        return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing || 'user' }, audio: false });
+      } catch (e1) {
+        try {
+          return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } catch (e2) {
+          throw e2;
+        }
+      }
+    }
+    function explainCameraError(err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      if (/denied|notallowed|permission/i.test(msg)) {
+        showToast('Camera blocked! Chrome/APK me open karein ya Phone Settings -> Permissions -> Camera Allow karein.');
+      } else {
+        showToast('Camera error: ' + msg);
+      }
+    }
+
     async function toggleGestureAirControl() {
       const btn = document.getElementById('gestureAirBtn');
       const vid = document.getElementById('gestureVideoEl');
@@ -4675,7 +4699,7 @@
         return;
       }
       try {
-        gestureStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120 } });
+        gestureStream = await requestCameraStream('user');
         vid.srcObject = gestureStream;
         vid.classList.remove('hidden');
         btn.textContent = 'Gesture Air Control: ON (Tap to Stop)';
@@ -4717,7 +4741,7 @@
           }
         }, 140);
       } catch (e) {
-        showToast('Front camera error: ' + e.message);
+        explainCameraError(e);
       }
     }
     window.addEventListener('DOMContentLoaded', initTwinAndRadarInputs);
@@ -4926,7 +4950,7 @@ Answer concisely in Hinglish based only on the document.` }] }]
       }
       try {
         const detector = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'code_128'] });
-        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        qrStream = await requestCameraStream('environment');
         const v = document.getElementById('qrVideoEl');
         v.srcObject = qrStream;
         v.classList.remove('hidden');
@@ -4943,7 +4967,7 @@ Answer concisely in Hinglish based only on the document.` }] }]
             }
           } catch (e) {}
         }, 350);
-      } catch (e) { showToast('Camera error: ' + e.message); }
+      } catch (e) { explainCameraError(e); }
     }
     function inspectLinkSafety(overrideVal) {
       const val = (overrideVal || document.getElementById('qrUrlCheckInput')?.value || '').trim();
@@ -5874,7 +5898,7 @@ Give a 0-100 score and 2 crisp Hinglish improvement tips.` }] }]
     }
     async function startWorkoutCam() {
       try {
-        workoutStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120 } });
+        workoutStream = await requestCameraStream('user');
         const v = document.getElementById('workoutVideoEl');
         v.srcObject = workoutStream;
         const c = document.getElementById('workoutCanvasEl');
@@ -5896,7 +5920,7 @@ Give a 0-100 score and 2 crisp Hinglish improvement tips.` }] }]
           }
           prev = avg;
         }, 160);
-      } catch (e) { showToast('Camera error: ' + e.message); }
+      } catch (e) { explainCameraError(e); }
     }
     function stopWorkoutCam() {
       if (workoutTimer) { clearInterval(workoutTimer); workoutTimer = null; }

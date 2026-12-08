@@ -267,6 +267,24 @@ public class FloatingCoreService extends Service {
             }
         }
 
+        // 4b. Cross-App Voice Message (WhatsApp / Instagram / Share Sheet with user confirmation)
+        if (lower.contains("message") || lower.contains("bhejo") || lower.contains("send")) {
+            String msgText = cmd.replaceAll("(?i)(whatsapp|instagram|insta|par|pe|me|ko|message|bhejo|send|karo|maya|ultron)", " ").replaceAll("\\s+", " ").trim();
+            if (msgText.isEmpty()) msgText = cmd;
+            String who = lower.contains("ultron") ? "ultron" : "maya";
+            speakAndShow("Message tayyar hai, Boss! Send karne ke liye app khol rahi hoon.", who);
+            shareTextToApp(msgText, lower.contains("instagram") || lower.contains("insta") ? "com.instagram.android" : (lower.contains("whatsapp") ? "com.whatsapp" : null));
+            return;
+        }
+
+        // 4c. Voice Dialer Command
+        if (lower.contains("call") && lower.matches(".*\\d{5,}.*")) {
+            String num = cmd.replaceAll("[^0-9+]", "");
+            speakAndShow("Dialer khol rahi hoon, Boss.", "maya");
+            openUri("tel:" + num);
+            return;
+        }
+
         // 5. General Question -> Call Gemini API directly over HTTPS in background
         askGeminiOverOverlay(cmd, lower.contains("ultron") ? "ultron" : "maya");
     }
@@ -325,6 +343,28 @@ public class FloatingCoreService extends Service {
             Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
             if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
         } catch (Exception ignored) {}
+    }
+
+    private void shareTextToApp(String text, String targetPkg) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("MayaUltronMsg", text));
+            Intent sendIntent = new Intent(Intent.ACTION_SEND);
+            sendIntent.setType("text/plain");
+            sendIntent.putExtra(Intent.EXTRA_TEXT, text);
+            if (targetPkg != null) sendIntent.setPackage(targetPkg);
+            sendIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(sendIntent);
+        } catch (Exception e) {
+            try {
+                Intent fallback = new Intent(Intent.ACTION_SEND);
+                fallback.setType("text/plain");
+                fallback.putExtra(Intent.EXTRA_TEXT, text);
+                Intent chooser = Intent.createChooser(fallback, "Send via");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+            } catch (Exception ignored) {}
+        }
     }
 
     private void openUri(String uri) {
